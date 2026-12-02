@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<!-- GPL-3.0 License © Thrash Tech -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thrash Image Tools — Local Browser Image Utilities</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    :root {
+      --bg: #1b1b1b;
+      --panel: #242424;
+      --card: #1f1f1f;
+      --field: #141414;
+      --border: #3a3a3a;
+      --text: #d9d9d9;
+      --heading: #fafafa;
+      --muted: #8f8f8f;
+      --accent: #fed001;
+      --err: #ff6b6b;
+      --ok: #7ed957;
+      --font: "DM Sans", "Inter", "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--panel);
+      border-bottom: 2px solid var(--accent);
+      padding: 1rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo-area {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
+    h1 {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--heading);
+      letter-spacing: -0.01em;
+    }
+
+    h1 span {
+      color: var(--accent);
+    }
+
+    .subtitle {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .privacy-badge {
+      background: var(--field);
+      color: var(--ok);
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+    }
+
+    main {
+      flex: 1;
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .tool-nav {
+      display: flex;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0;
+    }
+
+    .tool-tab {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 0.75rem 1rem;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: color 0.15s ease;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+    }
+
+    .tool-tab:hover {
+      color: var(--text);
+    }
+
+    .tool-tab.active {
+      color: var(--accent);
+      border-bottom: 2px solid var(--accent);
+    }
+
+    .tool-panel {
+      display: none;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .tool-panel.active {
+      display: flex;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .panel-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--heading);
+    }
+
+    .panel-desc {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    /* Dropzone */
+    .dropzone {
+      border: 1px dashed var(--border);
+      background: var(--card);
+      padding: 2.5rem 1.5rem;
+      border-radius: 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--accent);
+    }
+
+    .dropzone-icon {
+      font-size: 2rem;
+    }
+
+    .dropzone-text {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--heading);
+    }
+
+    .dropzone-subtext {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    /* Options Grid & Controls */
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      background: var(--panel);
+      padding: 1.25rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .control-group label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    select, input[type="number"], input[type="text"], input[type="range"] {
+      background: var(--field);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.55rem 0.75rem;
+      border-radius: 6px;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s ease;
+      font-family: var(--font);
+    }
+
+    select:focus, input:focus {
+      border-color: var(--accent);
+    }
+
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--text);
+      user-select: none;
+    }
+
+    .checkbox-group input {
+      width: 1rem;
+      height: 1rem;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* Buttons */
+    .btn {
+      background: #2e2e2e;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.6rem 1.25rem;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+      color: var(--heading);
+    }
+
+    .btn.primary {
+      background: var(--accent);
+      color: #1b1b1b;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .btn.primary:hover {
+      background: #e5bc00;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    /* Workspace / Previews */
+    .preview-container {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      align-items: center;
+      position: relative;
+    }
+
+    .preview-image-wrapper {
+      max-width: 100%;
+      max-height: 400px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #131313;
+      background-image: radial-gradient(#262626 1px, transparent 1px);
+      background-size: 22px 22px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      width: 100%;
+      box-shadow: 0 6px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    .preview-image-wrapper img {
+      max-width: 100%;
+      max-height: 380px;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* Cropper specific */
+    .cropper-wrapper {
+      position: relative;
+      display: inline-block;
+      max-width: 100%;
+      max-height: 400px;
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .crop-box {
+      position: absolute;
+      border: 2px dashed var(--accent);
+      background: rgba(254, 208, 1, 0.15);
+      cursor: move;
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.6);
+    }
+
+    .crop-handle {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background: var(--accent);
+      border: 2px solid #1b1b1b;
+      border-radius: 50%;
+    }
+
+    .crop-handle.nw { top: -5px; left: -5px; cursor: nwse-resize; }
+    .crop-handle.ne { top: -5px; right: -5px; cursor: nesw-resize; }
+    .crop-handle.sw { bottom: -5px; left: -5px; cursor: nesw-resize; }
+    .crop-handle.se { bottom: -5px; right: -5px; cursor: nwse-resize; }
+
+    /* File list for batch items */
+    .file-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      max-height: 260px;
+      overflow-y: auto;
+      width: 100%;
+    }
+
+    .file-item {
+      background: var(--field);
+      border: 1px solid var(--border);
+      padding: 0.6rem 0.85rem;
+      border-radius: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .file-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.1rem;
+    }
+
+    .file-name {
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--heading);
+      word-break: break-all;
+    }
+
+    .file-meta {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-family: ui-monospace, monospace;
+    }
+
+    .file-remove {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 1rem;
+      padding: 0.2rem;
+    }
+
+    .file-remove:hover {
+      color: var(--err);
+    }
+
+    /* Results grid */
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1rem;
+      width: 100%;
+    }
+
+    .result-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .result-thumb {
+      width: 100%;
+      height: 130px;
+      background: #131313;
+      background-image: radial-gradient(#262626 1px, transparent 1px);
+      background-size: 22px 22px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .result-thumb img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .result-details {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 0.1rem;
+    }
+
+    .result-title {
+      font-weight: 600;
+      color: var(--heading);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Status / Loading */
+    .status-msg {
+      padding: 0.6rem 0.85rem;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 500;
+      display: none;
+    }
+
+    .status-msg.error {
+      background: rgba(255, 107, 107, 0.1);
+      color: var(--err);
+      border: 1px solid rgba(255, 107, 107, 0.2);
+      display: block;
+    }
+
+    .status-msg.success {
+      background: rgba(126, 217, 87, 0.1);
+      color: var(--ok);
+      border: 1px solid rgba(126, 217, 87, 0.2);
+      display: block;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      color: var(--muted);
+      font-size: 12px;
+      border-top: 1px solid var(--border);
+      background: var(--panel);
+      margin-top: auto;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo-area">
+      <h1>Thrash <span>Image Tools</span></h1>
+      <div class="subtitle">Thrash Tech • Local-First Utilities</div>
+    </div>
+    <div class="privacy-badge">🔒 100% Local • No Uploads</div>
+  </header>
+
+  <main>
+    <nav class="tool-nav">
+      <button class="tool-tab active" data-target="converter">Format Converter</button>
+      <button class="tool-tab" data-target="resizer">Image Resizer</button>
+      <button class="tool-tab" data-target="cropper">Image Cropper</button>
+      <button class="tool-tab" data-target="rotator">Image Rotator</button>
+      <button class="tool-tab" data-target="favicon">Favicon Generator</button>
+    </nav>
+
+    <!-- 1. FORMAT CONVERTER -->
+    <section id="converter" class="tool-panel active">
+      <div class="panel-header">
+        <h2 class="panel-title">Image Format Converter</h2>
+        <p class="panel-desc">Convert PNG, JPEG, WebP, and BMP images to PNG, JPEG, or WebP locally in your browser.</p>
+      </div>
+
+      <div class="dropzone" id="converter-dropzone">
+        <div class="dropzone-icon">📁</div>
+        <div class="dropzone-text">Drag & drop images here, or click to browse</div>
+        <div class="dropzone-subtext">Supports PNG, JPG, JPEG, WebP, BMP</div>
+        <input type="file" id="converter-file-input" multiple accept="image/png,image/jpeg,image/webp,image/bmp">
+      </div>
+
+      <div class="options-grid">
+        <div class="control-group">
+          <label for="converter-format">Output Format</label>
+          <select id="converter-format">
+            <option value="image/png">PNG</option>
+            <option value="image/jpeg" selected>JPEG</option>
+            <option value="image/webp">WebP</option>
+          </select>
+        </div>
+        <div class="control-group" id="converter-quality-group">
+          <label for="converter-quality">Quality (<span id="converter-quality-val">90</span>%)</label>
+          <input type="range" id="converter-quality" min="10" max="100" value="90">
+        </div>
+        <div class="control-group" id="converter-bg-group">
+          <label for="converter-bgcolor">JPEG Background Color</label>
+          <input type="text" id="converter-bgcolor" value="#ffffff" placeholder="#ffffff">
+        </div>
+      </div>
+
+      <div class="file-list" id="converter-file-list"></div>
+
+      <div class="btn-group">
+        <button class="btn primary" id="converter-btn" disabled>Convert Images</button>
+        <button class="btn" id="converter-clear-btn" style="display:none;">Clear All</button>
+      </div>
+
+      <div class="status-msg" id="converter-status"></div>
+
+      <div class="results-grid" id="converter-results"></div>
+    </section>
+
+    <!-- 2. IMAGE RESIZER -->
+    <section id="resizer" class="tool-panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Image Resizer</h2>
+        <p class="panel-desc">Resize single or multiple images by exact dimensions or scale percentage.</p>
+      </div>
+
+      <div class="dropzone" id="resizer-dropzone">
+        <div class="dropzone-icon">📐</div>
+        <div class="dropzone-text">Drag & drop images here, or click to browse</div>
+        <input type="file" id="resizer-file-input" multiple accept="image/png,image/jpeg,image/webp,image/bmp">
+      </div>
+
+      <div class="options-grid">
+        <div class="control-group">
+          <label for="resizer-mode">Resize Mode</label>
+          <select id="resizer-mode">
+            <option value="dimensions">Exact Dimensions</option>
+            <option value="percentage">Percentage Scale</option>
+          </select>
+        </div>
+        <div class="control-group" id="resizer-width-group">
+          <label for="resizer-width">Width (px)</label>
+          <input type="number" id="resizer-width" min="1" placeholder="Auto">
+        </div>
+        <div class="control-group" id="resizer-height-group">
+          <label for="resizer-height">Height (px)</label>
+          <input type="number" id="resizer-height" min="1" placeholder="Auto">
+        </div>
+        <div class="control-group" id="resizer-scale-group" style="display:none;">
+          <label for="resizer-scale">Scale Percentage (<span id="resizer-scale-val">50</span>%)</label>
+          <input type="range" id="resizer-scale" min="1" max="500" value="50">
+        </div>
+        <div class="control-group">
+          <label for="resizer-format">Output Format</label>
+          <select id="resizer-format">
+            <option value="keep">Keep Original</option>
+            <option value="image/png">PNG</option>
+            <option value="image/jpeg">JPEG</option>
+            <option value="image/webp">WebP</option>
+          </select>
+        </div>
+        <div class="control-group" style="justify-content: flex-end;">
+          <label>&nbsp;</label>
+          <label class="checkbox-group">
+            <input type="checkbox" id="resizer-aspect" checked> Maintain Aspect Ratio
+          </label>
+        </div>
+      </div>
+
+      <div class="file-list" id="resizer-file-list"></div>
+
+      <div class="btn-group">
+        <button class="btn primary" id="resizer-btn" disabled>Resize Images</button>
+        <button class="btn" id="resizer-clear-btn" style="display:none;">Clear All</button>
+      </div>
+
+      <div class="status-msg" id="resizer-status"></div>
+
+      <div class="results-grid" id="resizer-results"></div>
+    </section>
+
+    <!-- 3. IMAGE CROPPER -->
+    <section id="cropper" class="tool-panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Image Cropper</h2>
+        <p class="panel-desc">Crop images with freeform or standard aspect ratios (1:1, 4:3, 16:9, etc.).</p>
+      </div>
+
+      <div class="dropzone" id="cropper-dropzone" style="display:flex;">
+        <div class="dropzone-icon">✂️</div>
+        <div class="dropzone-text">Drop an image here to crop, or click to browse</div>
+        <input type="file" id="cropper-file-input" accept="image/png,image/jpeg,image/webp,image/bmp">
+      </div>
+
+      <div id="cropper-workspace" style="display:none; flex-direction: column; gap: 1rem;">
+        <div class="options-grid">
+          <div class="control-group">
+            <label for="cropper-aspect">Aspect Ratio</label>
+            <select id="cropper-aspect">
+              <option value="free">Freeform</option>
+              <option value="1">1:1 (Square)</option>
+              <option value="1.3333">4:3</option>
+              <option value="1.5">3:2</option>
+              <option value="1.7777">16:9</option>
+              <option value="0.5625">9:16</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label for="cropper-format">Output Format</label>
+            <select id="cropper-format">
+              <option value="keep">Keep Original</option>
+              <option value="image/png">PNG</option>
+              <option value="image/jpeg">JPEG</option>
+              <option value="image/webp">WebP</option>
+            </select>
+          </div>
+          <div class="control-group" style="justify-content: flex-end;">
+            <label>&nbsp;</label>
+            <button class="btn" id="cropper-reset-btn">Reset Crop</button>
+          </div>
+        </div>
+
+        <div class="preview-container">
+          <div class="cropper-wrapper" id="cropper-wrapper">
+            <img id="cropper-source-img" alt="Crop Source">
+            <div class="crop-box" id="crop-box">
+              <div class="crop-handle nw"></div>
+              <div class="crop-handle ne"></div>
+              <div class="crop-handle sw"></div>
+              <div class="crop-handle se"></div>
+            </div>
+          </div>
+          <div class="file-meta" id="cropper-dimensions">Original: 0 x 0 | Crop: 0 x 0</div>
+        </div>
+
+        <div class="btn-group">
+          <button class="btn primary" id="cropper-btn">Crop & Download</button>
+          <button class="btn" id="cropper-change-btn">Choose Different Image</button>
+        </div>
+      </div>
+
+      <div class="status-msg" id="cropper-status"></div>
+    </section>
+
+    <!-- 4. IMAGE ROTATOR -->
+    <section id="rotator" class="tool-panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Image Rotator & Flipper</h2>
+        <p class="panel-desc">Rotate images by 90°, 180°, 270°, or flip horizontally and vertically.</p>
+      </div>
+
+      <div class="dropzone" id="rotator-dropzone">
+        <div class="dropzone-icon">🔄</div>
+        <div class="dropzone-text">Drag & drop images here, or click to browse</div>
+        <input type="file" id="rotator-file-input" multiple accept="image/png,image/jpeg,image/webp,image/bmp">
+      </div>
+
+      <div class="options-grid">
+        <div class="control-group">
+          <label for="rotator-angle">Rotation</label>
+          <select id="rotator-angle">
+            <option value="0">0° (No Change)</option>
+            <option value="90">90° Clockwise</option>
+            <option value="180">180°</option>
+            <option value="270">270° Clockwise</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label>Flips</label>
+          <div style="display: flex; gap: 1rem; padding-top: 0.25rem;">
+            <label class="checkbox-group"><input type="checkbox" id="rotator-flip-h"> Flip Horizontal</label>
+            <label class="checkbox-group"><input type="checkbox" id="rotator-flip-v"> Flip Vertical</label>
+          </div>
+        </div>
+        <div class="control-group">
+          <label for="rotator-format">Output Format</label>
+          <select id="rotator-format">
+            <option value="keep">Keep Original</option>
+            <option value="image/png">PNG</option>
+            <option value="image/jpeg">JPEG</option>
+            <option value="image/webp">WebP</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="file-list" id="rotator-file-list"></div>
+
+      <div class="btn-group">
+        <button class="btn primary" id="rotator-btn" disabled>Process Rotations</button>
+        <button class="btn" id="rotator-clear-btn" style="display:none;">Clear All</button>
+      </div>
+
+      <div class="status-msg" id="rotator-status"></div>
+
+      <div class="results-grid" id="rotator-results"></div>
+    </section>
+
+    <!-- 5. FAVICON GENERATOR -->
+    <section id="favicon" class="tool-panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Favicon Generator</h2>
+        <p class="panel-desc">Generate complete website favicon asset packages (PNG icons, manifest, HTML snippet) from a source image.</p>
+      </div>
+
+      <div class="dropzone" id="favicon-dropzone" style="display:flex;">
+        <div class="dropzone-icon">⭐</div>
+        <div class="dropzone-text">Drop your logo or icon here, or click to browse</div>
+        <input type="file" id="favicon-file-input" accept="image/png,image/jpeg,image/webp,image/bmp">
+      </div>
+
+      <div id="favicon-workspace" style="display:none; flex-direction: column; gap: 1rem;">
+        <div class="options-grid">
+          <div class="control-group" style="justify-content: flex-end;">
+            <label>&nbsp;</label>
+            <label class="checkbox-group">
+              <input type="checkbox" id="favicon-square" checked> Auto-crop to square center
+            </label>
+          </div>
+          <div class="control-group" style="justify-content: flex-end;">
+            <label>&nbsp;</label>
+            <button class="btn" id="favicon-change-btn">Choose Different Image</button>
+          </div>
+        </div>
+
+        <div class="preview-container">
+          <div class="preview-image-wrapper">
+            <img id="favicon-preview-img" alt="Favicon Source Preview">
+          </div>
+          <div class="file-meta" id="favicon-source-name"></div>
+        </div>
+
+        <button class="btn primary" id="favicon-generate-btn">Generate Favicon Package</button>
+
+        <div class="status-msg" id="favicon-status"></div>
+
+        <div id="favicon-output" style="display:none; flex-direction: column; gap: 1rem;">
+          <h3 style="font-size: 14px; font-weight: 700; color: var(--heading);">Generated Assets</h3>
+          <div class="results-grid" id="favicon-results"></div>
+
+          <div class="control-group">
+            <label for="favicon-html-code">HTML Header Snippet</label>
+            <textarea id="favicon-html-code" rows="6" readonly style="background:var(--field); border:1px solid var(--border); color:var(--text); padding:0.75rem; border-radius:6px; font-family:ui-monospace, monospace; font-size:12px; width:100%; resize:vertical; outline:none;"></textarea>
+          </div>
+
+          <button class="btn primary" id="favicon-download-zip">Download All as ZIP</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Thrash Image Tools • Open Source (GPL-3.0) • Local Browser Execution</p>
+    <p style="margin-top: 0.25rem;"><a href="https://github.com/thrash-tech/thrash-image-tools" target="_blank">GitHub Repository</a></p>
+  </footer>
+
+  <!-- Local Vendor Scripts -->
+  <script src="js/vendor/jszip.min.js"></script>
+  
+  <!-- Local App Modules -->
+  <script src="js/core.js"></script>
+  <script src="js/file-handler.js"></script>
+  <script src="js/image-processor.js"></script>
+  <script src="js/cropper.js"></script>
+  <script src="js/favicon-generator.js"></script>
+  <script src="js/zip-handler.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

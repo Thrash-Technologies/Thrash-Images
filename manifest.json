@@ -1,0 +1,10 @@
+{
+  "name": "Thrash Image Tools",
+  "short_name": "ThrashTools",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#121212",
+  "theme_color": "#e50914",
+  "description": "Local-first browser-based image utility tools by Thrash Tech.",
+  "icons": []
+}

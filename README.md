@@ -1,0 +1,76 @@
+<div align="left">
+
+# Thrash Image Tools
+**Local-first browser-based image utilities with zero file uploads.**
+
+[![GitHub Pages](https://img.shields.io/badge/GitHub_Pages-fed001?style=for-the-badge&logo=github&logoColor=1a1a00)](https://github.com/thrash-tech/thrash-image-tools)
+[![License](https://img.shields.io/badge/License-GPL_3.0-2d2d2d?style=for-the-badge&logo=gnu&logoColor=fed001)](LICENSE)
+[![Vanilla JS](https://img.shields.io/badge/Vanilla_JS-fed001?style=for-the-badge&logo=javascript&logoColor=1a1a00)](index.html)
+
+</div>
+
+## Preview
+
+<p align="center">
+  <img src="https://via.placeholder.com/600x350/1b1b1b/fed001?text=Thrash+Image+Tools+UI" width="48%" alt="Converter Tool">
+  <img src="https://via.placeholder.com/600x350/1b1b1b/fed001?text=Interactive+Cropper" width="48%" alt="Cropper Tool">
+</p>
+
+> Clean dark-and-gold interface providing five essential image tools directly inside the browser.
+
+## Features
+
+* **Format conversion:** Convert PNG, JPEG, WebP, and BMP images to popular formats with quality and background color settings.
+* **Batch resizer:** Resize single or multiple images using custom exact dimensions or scaling percentages while preserving aspect ratios.
+* **Interactive cropper:** Crop images precisely with freeform or standard aspect ratio presets (1:1, 4:3, 3:2, 16:9, 9:16).
+* **Rotator & Flipper:** Rotate images by 90°, 180°, 270°, or perform horizontal and vertical flips instantly.
+* **Favicon generator:** Generate a complete website icon asset package, multi-frame `.ico`, manifest, and HTML headers.
+
+## Installation
+
+```bash
+# 1. Clone repository
+git clone https://github.com/thrash-tech/thrash-image-tools.git
+
+# 2. Navigate to directory
+cd thrash-image-tools
+
+# 3. Serve locally
+python3 -m http.server 8080
+```
+
+## Project structure
+
+```
+thrash-image-tools/
+├── index.html                 # Single-page application markup
+├── README.md                  # Project documentation
+├── LICENSE                    # GPL-3.0 license
+├── manifest.json              # Web app manifest
+├── css/
+│   └── style.css              # Dark & gold styling rules
+└── js/
+    ├── core.js                # Core utility functions
+    ├── file-handler.js        # File drop & list management
+    ├── image-processor.js     # Canvas image filters & transforms
+    ├── cropper.js             # Interactive crop controller
+    ├── favicon-generator.js   # Favicon package builder
+    ├── zip-handler.js         # JSZip archive generator
+    ├── app.js                 # UI wiring & event listeners
+    └── vendor/
+        └── jszip.min.js       # Bundled JSZip library
+```
+
+> All image operations run entirely on client-side memory with zero server uploads.
+
+## License
+
+GPL-3.0 © [Thrash Tech](https://github.com/thrash-tech)
+
+## Privacy
+
+[![No Uploads](https://img.shields.io/badge/Uploads-None-fed001?style=for-the-badge&logo=shield&logoColor=1a1a00)](index.html)
+
+## Connect
+
+[![GitHub](https://img.shields.io/badge/GitHub-Thrash_Tech-2d2d2d?style=for-the-badge&logo=github&logoColor=fed001)](https://github.com/thrash-tech)
