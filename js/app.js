@@ -432,7 +432,7 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       currentRotatorFile = file;
       rotatorState = { angle: 0, flipH: false, flipV: false };
-      const img = await Core.loadImage(file);
+      const { img } = await Core.loadImage(file);
       rotatorSourceImg.src = img.src;
       updateRotatorTransform();
 

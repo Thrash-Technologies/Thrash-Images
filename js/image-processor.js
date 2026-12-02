@@ -12,7 +12,7 @@ const ImageProcessor = {
       bgColor = '#ffffff'
     } = options;
 
-    const img = await Core.loadImage(file);
+    const { img } = await Core.loadImage(file);
     const canvas = document.createElement('canvas');
     canvas.width = img.naturalWidth;
     canvas.height = img.naturalHeight;
@@ -58,7 +58,7 @@ const ImageProcessor = {
       quality = 0.9
     } = options;
 
-    const img = await Core.loadImage(file);
+    const { img } = await Core.loadImage(file);
     const origW = img.naturalWidth;
     const origH = img.naturalHeight;
 
@@ -142,7 +142,7 @@ const ImageProcessor = {
       quality = 0.9
     } = options;
 
-    const img = await Core.loadImage(file);
+    const { img } = await Core.loadImage(file);
     const origW = img.naturalWidth;
     const origH = img.naturalHeight;
 
