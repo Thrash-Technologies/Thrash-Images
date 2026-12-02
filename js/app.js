@@ -79,8 +79,9 @@ document.addEventListener('DOMContentLoaded', () => {
     thumb.className = 'result-thumb';
 
     if (result.name.endsWith('.webmanifest')) {
-      thumb.style.fontSize = '2rem';
-      thumb.textContent = '📄';
+      thumb.style.fontSize = '0.75rem';
+      thumb.style.fontWeight = '700';
+      thumb.textContent = 'FILE';
     } else {
       const img = document.createElement('img');
       img.src = result.url;

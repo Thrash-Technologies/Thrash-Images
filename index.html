@@ -4,22 +4,25 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#171717">
   <title>Thrash Image Tools — Local Browser Image Utilities</title>
   <link rel="manifest" href="manifest.json">
   <style>
     :root {
-      --bg: #1b1b1b;
-      --panel: #242424;
-      --card: #1f1f1f;
-      --field: #141414;
-      --border: #3a3a3a;
-      --text: #d9d9d9;
-      --heading: #fafafa;
-      --muted: #8f8f8f;
+      --bg: #171717;
+      --panel: #202020;
+      --card: #202020;
+      --field: #171717;
+      --border: #393939;
+      --text: #f3f0e8;
+      --heading: #f3f0e8;
+      --muted: #a4a19a;
       --accent: #fed001;
       --err: #ff6b6b;
       --ok: #7ed957;
       --font: "DM Sans", "Inter", "Helvetica Neue", Arial, sans-serif;
+      --mono: "DM Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --mono: "DM Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -163,7 +166,11 @@
     }
 
     .dropzone-icon {
-      font-size: 2rem;
+      padding: 8px 10px;
+      border: 1px solid #fed00160;
+      color: var(--accent);
+      font: 700 11px/1 var(--mono);
+      letter-spacing: 0.06em;
     }
 
     .dropzone-text {
@@ -241,7 +248,7 @@
 
     /* Buttons */
     .btn {
-      background: #2e2e2e;
+      background: #262626;
       color: var(--text);
       border: 1px solid var(--border);
       padding: 0.6rem 1.25rem;
@@ -263,13 +270,13 @@
 
     .btn.primary {
       background: var(--accent);
-      color: #1b1b1b;
+      color: #171717;
       border-color: var(--accent);
       font-weight: 700;
     }
 
     .btn.primary:hover {
-      background: #e5bc00;
+      background: #ffe15a;
     }
 
     .btn-group {
@@ -297,7 +304,7 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      background: #131313;
+      background: #171717;
       background-image: radial-gradient(#262626 1px, transparent 1px);
       background-size: 22px 22px;
       border-radius: 6px;
@@ -347,7 +354,7 @@
       width: 10px;
       height: 10px;
       background: var(--accent);
-      border: 2px solid #1b1b1b;
+      border: 2px solid #171717;
       border-radius: 50%;
     }
 
@@ -511,7 +518,7 @@
       <h1>Thrash <span>Image Tools</span></h1>
       <div class="subtitle">Thrash Tech • Local-First Utilities</div>
     </div>
-    <div class="privacy-badge">🔒 100% Local • No Uploads</div>
+    <div class="privacy-badge">100% Local • No Uploads</div>
   </header>
 
   <main>
@@ -531,7 +538,7 @@
       </div>
 
       <div class="dropzone" id="converter-dropzone">
-        <div class="dropzone-icon">📁</div>
+        <div class="dropzone-icon">IMAGE</div>
         <div class="dropzone-text">Drag & drop images here, or click to browse</div>
         <div class="dropzone-subtext">Supports PNG, JPG, JPEG, WebP, BMP</div>
         <input type="file" id="converter-file-input" multiple accept="image/png,image/jpeg,image/webp,image/bmp">
@@ -576,7 +583,7 @@
       </div>
 
       <div class="dropzone" id="resizer-dropzone">
-        <div class="dropzone-icon">📐</div>
+        <div class="dropzone-icon">SIZE</div>
         <div class="dropzone-text">Drag & drop images here, or click to browse</div>
         <input type="file" id="resizer-file-input" multiple accept="image/png,image/jpeg,image/webp,image/bmp">
       </div>
@@ -638,7 +645,7 @@
       </div>
 
       <div class="dropzone" id="cropper-dropzone" style="display:flex;">
-        <div class="dropzone-icon">✂️</div>
+        <div class="dropzone-icon">CROP</div>
         <div class="dropzone-text">Drop an image here to crop, or click to browse</div>
         <input type="file" id="cropper-file-input" accept="image/png,image/jpeg,image/webp,image/bmp">
       </div>
@@ -701,7 +708,7 @@
       </div>
 
       <div class="dropzone" id="rotator-dropzone" style="display:flex;">
-        <div class="dropzone-icon">🔄</div>
+        <div class="dropzone-icon">ROTATE</div>
         <div class="dropzone-text">Drop an image here to rotate/flip, or click to browse</div>
         <input type="file" id="rotator-file-input" accept="image/png,image/jpeg,image/webp,image/bmp">
       </div>
