@@ -543,6 +543,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const faviconDownloadZip = document.getElementById('favicon-download-zip');
 
   let currentFaviconFile = null;
+  let currentFaviconSourceUrl = null;
   let currentFaviconGeneratedAssets = [];
 
   const loadFaviconFile = async (file) => {
@@ -551,9 +552,13 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
     try {
+      if (currentFaviconSourceUrl) {
+        Core.revokeObjectUrl(currentFaviconSourceUrl);
+      }
       currentFaviconFile = file;
-      const img = await Core.loadImage(file);
-      faviconPreviewImg.src = img.src;
+      const { img, url } = await Core.loadImage(file);
+      currentFaviconSourceUrl = url;
+      faviconPreviewImg.src = url;
       faviconSourceName.textContent = `${file.name} (${img.naturalWidth} × ${img.naturalHeight} px)`;
 
       faviconDropzone.style.display = 'none';
@@ -595,6 +600,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   faviconChangeBtn.addEventListener('click', () => {
     currentFaviconFile = null;
+    currentFaviconSourceUrl = null;
     currentFaviconGeneratedAssets = [];
     faviconWorkspace.style.display = 'none';
     faviconDropzone.style.display = 'flex';

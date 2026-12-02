@@ -42,15 +42,15 @@ const Core = {
   },
 
   /**
-   * Load an image file into an HTMLImageElement
+   * Load an image file into an HTMLImageElement.
+   * The returned object URL stays valid until explicitly revoked via revokeObjectUrl(url).
    */
   loadImage(file) {
     return new Promise((resolve, reject) => {
       const url = URL.createObjectURL(file);
       const img = new Image();
       img.onload = () => {
-        URL.revokeObjectURL(url);
-        resolve(img);
+        resolve({ img, url });
       };
       img.onerror = (err) => {
         URL.revokeObjectURL(url);
@@ -58,6 +58,15 @@ const Core = {
       };
       img.src = url;
     });
+  },
+
+  /**
+   * Revoke an object URL created by loadImage when it is no longer needed.
+   */
+  revokeObjectUrl(url) {
+    if (url && url.startsWith('blob:')) {
+      URL.revokeObjectURL(url);
+    }
   },
 
   /**

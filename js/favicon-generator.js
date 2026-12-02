@@ -13,7 +13,7 @@ const FaviconGenerator = {
 
   async generate(file, options = {}) {
     const { cropSquare = true } = options;
-    const img = await Core.loadImage(file);
+    const { img } = await Core.loadImage(file);
 
     // Determine square crop bounds
     let srcX = 0, srcY = 0, srcW = img.naturalWidth, srcH = img.naturalHeight;

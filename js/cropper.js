@@ -11,6 +11,7 @@ class CropperTool {
 
     this.file = null;
     this.image = null;
+    this.sourceUrl = null;
     this.cropRect = { x: 0, y: 0, width: 0, height: 0 }; // relative to rendered img element px
     this.aspectRatio = 'free'; // 'free' or number
 
@@ -24,8 +25,14 @@ class CropperTool {
 
   async loadImage(file) {
     this.file = file;
-    this.image = await Core.loadImage(file);
-    this.imgEl.src = this.image.src;
+    // Revoke previous source image URL if any
+    if (this.sourceUrl) {
+      Core.revokeObjectUrl(this.sourceUrl);
+    }
+    const { img, url } = await Core.loadImage(file);
+    this.image = img;
+    this.sourceUrl = url;
+    this.imgEl.src = url;
 
     // Wait until the browser has painted the image and reports non-zero dimensions
     await this.waitForImageRect();
