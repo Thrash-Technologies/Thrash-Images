@@ -27,9 +27,27 @@ class CropperTool {
     this.image = await Core.loadImage(file);
     this.imgEl.src = this.image.src;
 
-    // Wait for image display rendering
-    await new Promise(r => setTimeout(r, 50));
+    // Wait until the browser has painted the image and reports non-zero dimensions
+    await this.waitForImageRect();
     this.resetCrop();
+  }
+
+  waitForImageRect(maxAttempts = 60) {
+    return new Promise((resolve) => {
+      let attempts = 0;
+      const check = () => {
+        attempts += 1;
+        const rect = this.imgEl.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          resolve();
+        } else if (attempts < maxAttempts) {
+          requestAnimationFrame(check);
+        } else {
+          resolve();
+        }
+      };
+      requestAnimationFrame(check);
+    });
   }
 
   setAspectRatio(ratioVal) {
@@ -44,9 +62,11 @@ class CropperTool {
   resetCrop() {
     if (!this.image) return;
     const imgRect = this.imgEl.getBoundingClientRect();
+    const safeW = Math.max(1, imgRect.width);
+    const safeH = Math.max(1, imgRect.height);
 
-    let width = imgRect.width * 0.8;
-    let height = imgRect.height * 0.8;
+    let width = safeW * 0.8;
+    let height = safeH * 0.8;
 
     if (this.aspectRatio !== 'free') {
       if (width / height > this.aspectRatio) {
@@ -56,10 +76,10 @@ class CropperTool {
       }
     }
 
-    const x = (imgRect.width - width) / 2;
-    const y = (imgRect.height - height) / 2;
+    const x = (safeW - width) / 2;
+    const y = (safeH - height) / 2;
 
-    this.cropRect = { x, y, width, height };
+    this.cropRect = { x: Math.max(0, x), y: Math.max(0, y), width, height };
     this.renderCropBox();
   }
 
@@ -103,14 +123,16 @@ class CropperTool {
   getRealCropCoordinates() {
     if (!this.image) return { x: 0, y: 0, width: 0, height: 0 };
     const imgRect = this.imgEl.getBoundingClientRect();
-    const scaleX = this.image.naturalWidth / imgRect.width;
-    const scaleY = this.image.naturalHeight / imgRect.height;
+    const safeW = Math.max(1, imgRect.width);
+    const safeH = Math.max(1, imgRect.height);
+    const scaleX = this.image.naturalWidth / safeW;
+    const scaleY = this.image.naturalHeight / safeH;
 
     return {
-      x: Math.round(this.cropRect.x * scaleX),
-      y: Math.round(this.cropRect.y * scaleY),
-      width: Math.round(this.cropRect.width * scaleX),
-      height: Math.round(this.cropRect.height * scaleY)
+      x: Math.max(0, Math.round(this.cropRect.x * scaleX)),
+      y: Math.max(0, Math.round(this.cropRect.y * scaleY)),
+      width: Math.max(1, Math.round(this.cropRect.width * scaleX)),
+      height: Math.max(1, Math.round(this.cropRect.height * scaleY))
     };
   }
 
