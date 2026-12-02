@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700">
+  <rect width="1200" height="700" fill="#1b1b1b"/>
+  <!-- Header -->
+  <rect width="1200" height="72" fill="#242424"/>
+  <line x1="0" y1="72" x2="1200" y2="72" stroke="#fed001" stroke-width="2"/>
+  <text x="24" y="46" font-family="DM Sans, sans-serif" font-size="18" font-weight="700" fill="#fafafa">Thrash <tspan fill="#fed001">Image Tools</tspan></text>
+  <text x="24" y="62" font-family="DM Sans, sans-serif" font-size="12" fill="#8f8f8f">Thrash Tech • Local-First Utilities</text>
+  <rect x="940" y="22" rx="999" ry="999" width="236" height="28" fill="#141414" stroke="#3a3a3a" stroke-width="1"/>
+  <text x="960" y="42" font-family="DM Sans, sans-serif" font-size="12" fill="#7ed957" font-weight="700">🔒 100% Local • No Uploads</text>
+
+  <!-- Tabs -->
+  <g transform="translate(24, 100)">
+    <text x="0" y="0" font-family="DM Sans, sans-serif" font-size="13" font-weight="600" fill="#fed001">Format Converter</text>
+    <text x="140" y="0" font-family="DM Sans, sans-serif" font-size="13" font-weight="600" fill="#8f8f8f">Image Resizer</text>
+    <text x="260" y="0" font-family="DM Sans, sans-serif" font-size="13" font-weight="600" fill="#8f8f8f">Image Cropper</text>
+    <text x="360" y="0" font-family="DM Sans, sans-serif" font-size="13" font-weight="600" fill="#8f8f8f">Image Rotator</text>
+    <text x="460" y="0" font-family="DM Sans, sans-serif" font-size="13" font-weight="600" fill="#8f8f8f">Favicon Generator</text>
+    <line x1="0" y1="20" x2="120" y2="20" stroke="#fed001" stroke-width="2"/>
+  </g>
+
+  <!-- Panel title -->
+  <text x="24" y="150" font-family="DM Sans, sans-serif" font-size="18" font-weight="700" fill="#fafafa">Image Format Converter</text>
+  <text x="24" y="168" font-family="DM Sans, sans-serif" font-size="13" fill="#8f8f8f">Convert PNG, JPEG, WebP, and BMP images to PNG, JPEG, or WebP locally.</text>
+
+  <!-- Dropzone -->
+  <rect x="24" y="184" width="560" height="220" fill="#1f1f1f" stroke="#3a3a3a" stroke-width="1" stroke-dasharray="8,8" rx="8" ry="8"/>
+  <text x="304" y="310" font-family="DM Sans, sans-serif" font-size="24" fill="#fed001" text-anchor="middle">📁</text>
+  <text x="304" y="338" font-family="DM Sans, sans-serif" font-size="13" font-weight="600" fill="#fafafa" text-anchor="middle">Drag &amp; drop images here, or click to browse</text>
+  <text x="304" y="356" font-family="DM Sans, sans-serif" font-size="12" fill="#8f8f8f" text-anchor="middle">Supports PNG, JPG, JPEG, WebP, BMP</text>
+  <rect x="64" y="380" width="200" height="24" fill="#141414" stroke="#3a3a3a" stroke-width="1" rx="6" ry="6"/>
+  <text x="164" y="398" font-family="DM Sans, sans-serif" font-size="12" fill="#d9d9d9" text-anchor="middle">converter-file-input</text>
+
+  <!-- Options grid -->
+  <rect x="24" y="424" width="560" height="120" fill="#242424" stroke="#3a3a3a" stroke-width="1" rx="8" ry="8"/>
+  <text x="44" y="446" font-family="DM Sans, sans-serif" font-size="11.5" font-weight="700" fill="#8f8f8f" text-transform="uppercase">Output Format</text>
+  <rect x="44" y="458" width="150" height="28" fill="#141414" stroke="#3a3a3a" stroke-width="1" rx="6" ry="6"/>
+  <text x="119" y="476" font-family="DM Sans, sans-serif" font-size="12" fill="#d9d9d9" text-anchor="middle">image/jpeg</text>
+  <text x="210" y="446" font-family="DM Sans, sans-serif" font-size="11.5" font-weight="700" fill="#8f8f8f" text-transform="uppercase">Quality</text>
+  <rect x="210" y="458" width="150" height="6" fill="#3a3a3a" rx="3" ry="3"/>
+  <rect x="210" y="458" width="112" height="6" fill="#fed001" rx="3" ry="3"/>
+  <text x="210" y="506" font-family="DM Sans, sans-serif" font-size="11" fill="#8f8f8f">10%</text>
+  <text x="340" y="506" font-family="DM Sans, sans-serif" font-size="11" fill="#8f8f8f">100%</text>
+  <text x="376" y="446" font-family="DM Sans, sans-serif" font-size="11.5" font-weight="700" fill="#8f8f8f" text-transform="uppercase">JPEG Background</text>
+  <rect x="376" y="458" width="194" height="28" fill="#141414" stroke="#3a3a3a" stroke-width="1" rx="6" ry="6"/>
+  <text x="473" y="476" font-family="DM Sans, sans-serif" font-size="12" fill="#fafafa" text-anchor="middle">#ffffff</text>
+
+  <!-- Results grid -->
+  <text x="24" y="564" font-family="DM Sans, sans-serif" font-size="13" fill="#fed001" font-weight="700">converted_image.png • 1200 × 800 • 245 KB</text>
+  <rect x="24" y="576" width="160" height="100" fill="#131313" stroke="#3a3a3a" stroke-width="1" rx="6" ry="6"/>
+  <text x="104" y="630" font-family="DM Sans, sans-serif" font-size="24" fill="#fed001" text-anchor="middle">🖼️</text>
+  <rect x="194" y="576" width="160" height="100" fill="#131313" stroke="#3a3a3a" stroke-width="1" rx="6" ry="6"/>
+  <text x="274" y="630" font-family="DM Sans, sans-serif" font-size="24" fill="#fed001" text-anchor="middle">🖼️</text>
+</svg>

@@ -33,6 +33,43 @@ document.addEventListener('DOMContentLoaded', () => {
     el.style.display = 'block';
   }
 
+  // Image Preview Modal Overlay
+  function openImagePreview(url, title) {
+    let overlay = document.getElementById('img-preview-overlay');
+    if (!overlay) {
+      overlay = document.createElement('div');
+      overlay.id = 'img-preview-overlay';
+      overlay.style.cssText = `
+        position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 9999;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        padding: 2rem; backdrop-filter: blur(4px);
+      `;
+      overlay.innerHTML = `
+        <div style="background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:1.25rem; max-width:90vw; max-height:90vh; display:flex; flex-direction:column; gap:1rem; box-shadow:0 8px 32px rgba(0,0,0,0.6);">
+          <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:0.75rem;">
+            <span id="preview-title" style="font-weight:700; color:var(--heading); font-size:14px; word-break:break-all;"></span>
+            <button id="preview-close" class="btn" style="padding:0.25rem 0.6rem; font-size:12px;">✕ Close</button>
+          </div>
+          <div style="display:flex; justify-content:center; align-items:center; overflow:auto; max-height:70vh; background:#131313; background-image:radial-gradient(#262626 1px, transparent 1px); background-size:22px 22px; border-radius:6px; padding:1rem;">
+            <img id="preview-img" style="max-width:100%; max-height:60vh; object-fit:contain; display:block;" alt="Preview">
+          </div>
+        </div>
+      `;
+      document.body.appendChild(overlay);
+
+      overlay.querySelector('#preview-close').addEventListener('click', () => {
+        overlay.style.display = 'none';
+      });
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) overlay.style.display = 'none';
+      });
+    }
+
+    overlay.querySelector('#preview-title').textContent = title;
+    overlay.querySelector('#preview-img').src = url;
+    overlay.style.display = 'flex';
+  }
+
   // Helper to create individual result card UI
   function createResultCard(result) {
     const card = document.createElement('div');
@@ -49,6 +86,12 @@ document.addEventListener('DOMContentLoaded', () => {
       img.src = result.url;
       img.alt = result.name;
       thumb.appendChild(img);
+
+      thumb.style.cursor = 'pointer';
+      thumb.title = 'Click to preview image';
+      thumb.addEventListener('click', () => {
+        openImagePreview(result.url, result.name);
+      });
     }
 
     const details = document.createElement('div');
@@ -71,9 +114,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (dims.textContent) details.appendChild(dims);
 
     const downloadBtn = document.createElement('button');
-    downloadBtn.className = 'btn';
+    downloadBtn.className = 'btn primary';
     downloadBtn.style.padding = '0.4rem 0.8rem';
-    downloadBtn.style.fontSize = '0.85rem';
+    downloadBtn.style.fontSize = '12px';
     downloadBtn.textContent = 'Download';
     downloadBtn.addEventListener('click', () => {
       Core.downloadBlob(result.blob, result.name);
@@ -142,15 +185,15 @@ document.addEventListener('DOMContentLoaded', () => {
         convResults.appendChild(createResultCard(res));
       }
 
-      setStatus('converter-status', `Successfully converted ${processedResults.length} image(s). Note: Metadata (EXIF) is not retained when converting images.`, 'success');
+      setStatus('converter-status', `Successfully converted ${processedResults.length} image(s).`, 'success');
 
       if (processedResults.length > 1) {
         const zipBtnWrapper = document.createElement('div');
         zipBtnWrapper.style.gridColumn = '1 / -1';
-        zipBtnWrapper.style.marginTop = '1rem';
+        zipBtnWrapper.style.marginTop = '0.5rem';
 
         const zipBtn = document.createElement('button');
-        zipBtn.className = 'btn';
+        zipBtn.className = 'btn primary';
         zipBtn.textContent = 'Download All as ZIP';
         zipBtn.addEventListener('click', () => {
           ZipHandler.createAndDownloadZip(processedResults, 'converted_images.zip');
@@ -241,10 +284,10 @@ document.addEventListener('DOMContentLoaded', () => {
       if (processedResults.length > 1) {
         const zipBtnWrapper = document.createElement('div');
         zipBtnWrapper.style.gridColumn = '1 / -1';
-        zipBtnWrapper.style.marginTop = '1rem';
+        zipBtnWrapper.style.marginTop = '0.5rem';
 
         const zipBtn = document.createElement('button');
-        zipBtn.className = 'btn';
+        zipBtn.className = 'btn primary';
         zipBtn.textContent = 'Download All as ZIP';
         zipBtn.addEventListener('click', () => {
           ZipHandler.createAndDownloadZip(processedResults, 'resized_images.zip');
@@ -259,7 +302,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // ==========================================
-  // 3. IMAGE CROPPER WIRING
+  // 3. IMAGE CROPPER WIRING (Interactive Drag & Resize Box)
   // ==========================================
   const cropperDropzone = document.getElementById('cropper-dropzone');
   const cropperFileInput = document.getElementById('cropper-file-input');
@@ -278,12 +321,15 @@ document.addEventListener('DOMContentLoaded', () => {
     aspectSelectEl: cropperAspectSelect
   });
 
+  let currentCropperFile = null;
+
   const loadCropperFile = async (file) => {
     if (!Core.isValidImageType(file)) {
       setStatus('cropper-status', 'Unsupported file format.', 'error');
       return;
     }
     try {
+      currentCropperFile = file;
       setStatus('cropper-status', '');
       await cropper.loadImage(file);
       cropperDropzone.style.display = 'none';
@@ -340,6 +386,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (result) {
         Core.downloadBlob(result.blob, result.name);
         setStatus('cropper-status', 'Cropped image downloaded successfully.', 'success');
+        openImagePreview(result.url, result.name);
       }
     } catch (err) {
       setStatus('cropper-status', `Error exporting crop: ${err.message}`, 'error');
@@ -347,68 +394,133 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // ==========================================
-  // 4. IMAGE ROTATOR WIRING
+  // 4. IMAGE ROTATOR WIRING (Interactive Drag & Click Rotator)
   // ==========================================
-  const rotatorAngleSelect = document.getElementById('rotator-angle');
-  const rotatorFlipH = document.getElementById('rotator-flip-h');
-  const rotatorFlipV = document.getElementById('rotator-flip-v');
+  const rotatorDropzone = document.getElementById('rotator-dropzone');
+  const rotatorFileInput = document.getElementById('rotator-file-input');
+  const rotatorWorkspace = document.getElementById('rotator-workspace');
+  const rotatorSourceImg = document.getElementById('rotator-source-img');
+  const rotatorAngleRange = document.getElementById('rotator-angle-range');
+  const rotatorAngleVal = document.getElementById('rotator-angle-val');
+  const rotatorRotateLeft = document.getElementById('rotator-rotate-left');
+  const rotatorRotateRight = document.getElementById('rotator-rotate-right');
+  const rotatorFlipHBtn = document.getElementById('rotator-flip-h-btn');
+  const rotatorFlipVBtn = document.getElementById('rotator-flip-v-btn');
   const rotatorFormatSelect = document.getElementById('rotator-format');
+  const rotatorResetBtn = document.getElementById('rotator-reset-btn');
+  const rotatorChangeBtn = document.getElementById('rotator-change-btn');
   const rotatorBtn = document.getElementById('rotator-btn');
-  const rotatorClearBtn = document.getElementById('rotator-clear-btn');
-  const rotatorResults = document.getElementById('rotator-results');
 
-  const rotatorFileHandler = new FileHandler(
-    document.getElementById('rotator-dropzone'),
-    document.getElementById('rotator-file-input'),
-    document.getElementById('rotator-file-list'),
-    {
-      onFilesChanged: (files) => {
-        rotatorBtn.disabled = files.length === 0;
-        rotatorClearBtn.style.display = files.length > 0 ? 'inline-flex' : 'none';
-        setStatus('rotator-status', '');
-        rotatorResults.innerHTML = '';
-      }
+  let currentRotatorFile = null;
+  let rotatorState = { angle: 0, flipH: false, flipV: false };
+
+  const updateRotatorTransform = () => {
+    if (!rotatorSourceImg) return;
+    const { angle, flipH, flipV } = rotatorState;
+    let scaleX = flipH ? -1 : 1;
+    let scaleY = flipV ? -1 : 1;
+    rotatorSourceImg.style.transform = `rotate(${angle}deg) scale(${scaleX}, ${scaleY})`;
+    rotatorAngleRange.value = angle;
+    rotatorAngleVal.textContent = `${angle}°`;
+  };
+
+  const loadRotatorFile = async (file) => {
+    if (!Core.isValidImageType(file)) {
+      setStatus('rotator-status', 'Unsupported file format.', 'error');
+      return;
     }
-  );
+    try {
+      currentRotatorFile = file;
+      rotatorState = { angle: 0, flipH: false, flipV: false };
+      const img = await Core.loadImage(file);
+      rotatorSourceImg.src = img.src;
+      updateRotatorTransform();
 
-  rotatorClearBtn.addEventListener('click', () => rotatorFileHandler.clear());
+      rotatorDropzone.style.display = 'none';
+      rotatorWorkspace.style.display = 'flex';
+      setStatus('rotator-status', '');
+    } catch (err) {
+      setStatus('rotator-status', `Error loading image: ${err.message}`, 'error');
+    }
+  };
+
+  rotatorDropzone.addEventListener('click', () => rotatorFileInput.click());
+  rotatorFileInput.addEventListener('change', (e) => {
+    if (e.target.files.length > 0) {
+      loadRotatorFile(e.target.files[0]);
+      rotatorFileInput.value = '';
+    }
+  });
+
+  ['dragenter', 'dragover'].forEach(name => {
+    rotatorDropzone.addEventListener(name, (e) => {
+      e.preventDefault(); e.stopPropagation();
+      rotatorDropzone.classList.add('dragover');
+    });
+  });
+
+  ['dragleave', 'drop'].forEach(name => {
+    rotatorDropzone.addEventListener(name, (e) => {
+      e.preventDefault(); e.stopPropagation();
+      rotatorDropzone.classList.remove('dragover');
+    });
+  });
+
+  rotatorDropzone.addEventListener('drop', (e) => {
+    if (e.dataTransfer && e.dataTransfer.files.length > 0) {
+      loadRotatorFile(e.dataTransfer.files[0]);
+    }
+  });
+
+  rotatorAngleRange.addEventListener('input', () => {
+    rotatorState.angle = parseInt(rotatorAngleRange.value, 10);
+    updateRotatorTransform();
+  });
+
+  rotatorRotateLeft.addEventListener('click', () => {
+    rotatorState.angle = (rotatorState.angle - 90 + 360) % 360;
+    updateRotatorTransform();
+  });
+
+  rotatorRotateRight.addEventListener('click', () => {
+    rotatorState.angle = (rotatorState.angle + 90) % 360;
+    updateRotatorTransform();
+  });
+
+  rotatorFlipHBtn.addEventListener('click', () => {
+    rotatorState.flipH = !rotatorState.flipH;
+    updateRotatorTransform();
+  });
+
+  rotatorFlipVBtn.addEventListener('click', () => {
+    rotatorState.flipV = !rotatorState.flipV;
+    updateRotatorTransform();
+  });
+
+  rotatorResetBtn.addEventListener('click', () => {
+    rotatorState = { angle: 0, flipH: false, flipV: false };
+    updateRotatorTransform();
+  });
+
+  rotatorChangeBtn.addEventListener('click', () => {
+    rotatorWorkspace.style.display = 'none';
+    rotatorDropzone.style.display = 'flex';
+    setStatus('rotator-status', '');
+  });
 
   rotatorBtn.addEventListener('click', async () => {
-    if (rotatorFileHandler.files.length === 0) return;
-
-    const angle = parseInt(rotatorAngleSelect.value, 10);
-    const flipH = rotatorFlipH.checked;
-    const flipV = rotatorFlipV.checked;
-    const format = rotatorFormatSelect.value;
-
-    setStatus('rotator-status', 'Processing rotations...', 'info');
-    rotatorResults.innerHTML = '';
-    const processedResults = [];
-
+    if (!currentRotatorFile) return;
     try {
-      for (const file of rotatorFileHandler.files) {
-        const res = await ImageProcessor.rotate(file, { angle, flipH, flipV, format });
-        processedResults.push(res);
-        rotatorResults.appendChild(createResultCard(res));
-      }
-
-      setStatus('rotator-status', `Successfully rotated/flipped ${processedResults.length} image(s).`, 'success');
-
-      if (processedResults.length > 1) {
-        const zipBtnWrapper = document.createElement('div');
-        zipBtnWrapper.style.gridColumn = '1 / -1';
-        zipBtnWrapper.style.marginTop = '1rem';
-
-        const zipBtn = document.createElement('button');
-        zipBtn.className = 'btn';
-        zipBtn.textContent = 'Download All as ZIP';
-        zipBtn.addEventListener('click', () => {
-          ZipHandler.createAndDownloadZip(processedResults, 'rotated_images.zip');
-        });
-
-        zipBtnWrapper.appendChild(zipBtn);
-        rotatorResults.prepend(zipBtnWrapper);
-      }
+      setStatus('rotator-status', 'Processing rotation...', 'info');
+      const res = await ImageProcessor.rotate(currentRotatorFile, {
+        angle: rotatorState.angle,
+        flipH: rotatorState.flipH,
+        flipV: rotatorState.flipV,
+        format: rotatorFormatSelect.value
+      });
+      Core.downloadBlob(res.blob, res.name);
+      setStatus('rotator-status', 'Rotated image downloaded successfully.', 'success');
+      openImagePreview(res.url, res.name);
     } catch (err) {
       setStatus('rotator-status', `Error during rotation: ${err.message}`, 'error');
     }
@@ -487,6 +599,14 @@ document.addEventListener('DOMContentLoaded', () => {
     faviconWorkspace.style.display = 'none';
     faviconDropzone.style.display = 'flex';
     setStatus('favicon-status', '');
+  });
+
+  faviconPreviewImg.style.cursor = 'pointer';
+  faviconPreviewImg.title = 'Click to preview source image';
+  faviconPreviewImg.addEventListener('click', () => {
+    if (currentFaviconFile) {
+      openImagePreview(faviconPreviewImg.src, `Source: ${currentFaviconFile.name}`);
+    }
   });
 
   faviconGenerateBtn.addEventListener('click', async () => {

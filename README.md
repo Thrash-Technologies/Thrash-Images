@@ -12,8 +12,8 @@
 ## Preview
 
 <p align="center">
-  <img src="https://via.placeholder.com/600x350/1b1b1b/fed001?text=Thrash+Image+Tools+UI" width="48%" alt="Converter Tool">
-  <img src="https://via.placeholder.com/600x350/1b1b1b/fed001?text=Interactive+Cropper" width="48%" alt="Cropper Tool">
+  <img src="README-preview-converter.svg" width="48%" alt="Format Converter">
+  <img src="README-preview-cropper.svg" width="48%" alt="Image Cropper">
 </p>
 
 > Clean dark-and-gold interface providing five essential image tools directly inside the browser.
