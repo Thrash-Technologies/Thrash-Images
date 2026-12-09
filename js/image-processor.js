@@ -12,7 +12,7 @@ const ImageProcessor = {
       bgColor = '#ffffff'
     } = options;
 
-    const { img } = await Core.loadImage(file);
+    const { img, url: sourceUrl } = await Core.loadImage(file);
     const canvas = document.createElement('canvas');
     canvas.width = img.naturalWidth;
     canvas.height = img.naturalHeight;
@@ -32,6 +32,7 @@ const ImageProcessor = {
         else reject(new Error('Failed to create image blob'));
       }, format, quality);
     });
+    Core.revokeObjectUrl(sourceUrl);
 
     const targetName = Core.renameWithExtension(file.name, format);
     return {
@@ -58,7 +59,7 @@ const ImageProcessor = {
       quality = 0.9
     } = options;
 
-    const { img } = await Core.loadImage(file);
+    const { img, url: sourceUrl } = await Core.loadImage(file);
     const origW = img.naturalWidth;
     const origH = img.naturalHeight;
 
@@ -118,6 +119,7 @@ const ImageProcessor = {
         else reject(new Error('Failed to resize image blob'));
       }, outputFormat, quality);
     });
+    Core.revokeObjectUrl(sourceUrl);
 
     const targetName = Core.renameWithExtension(file.name, outputFormat);
     return {
@@ -142,7 +144,7 @@ const ImageProcessor = {
       quality = 0.9
     } = options;
 
-    const { img } = await Core.loadImage(file);
+    const { img, url: sourceUrl } = await Core.loadImage(file);
     const origW = img.naturalWidth;
     const origH = img.naturalHeight;
 
@@ -176,6 +178,7 @@ const ImageProcessor = {
         else reject(new Error('Failed to rotate image blob'));
       }, outputFormat, quality);
     });
+    Core.revokeObjectUrl(sourceUrl);
 
     const targetName = Core.renameWithExtension(file.name, outputFormat);
     return {
