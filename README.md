@@ -26,6 +26,10 @@
 * **Rotator & Flipper:** Rotate images by 90°, 180°, 270°, or perform horizontal and vertical flips instantly.
 * **Favicon generator:** Generate a complete website icon asset package, multi-frame `.ico`, manifest, and HTML headers.
 
+## GitHub Pages ready
+
+No build step required. Every dependency is bundled locally (JSZip in `js/vendor/`), so conversions, resizing, cropping, rotation and favicon packaging work from a static host with no server or CDN.
+
 ## Installation
 
 ```bash
