@@ -39,6 +39,16 @@ class CropperTool {
     this.resetCrop();
   }
 
+  release() {
+    if (this.sourceUrl) {
+      Core.revokeObjectUrl(this.sourceUrl);
+      this.sourceUrl = null;
+    }
+    this.file = null;
+    this.image = null;
+    this.imgEl.removeAttribute('src');
+  }
+
   waitForImageRect(maxAttempts = 60) {
     return new Promise((resolve) => {
       let attempts = 0;
@@ -87,6 +97,7 @@ class CropperTool {
     const y = (safeH - height) / 2;
 
     this.cropRect = { x: Math.max(0, x), y: Math.max(0, y), width, height };
+    this.lastImgSize = { width: safeW, height: safeH };
     this.renderCropBox();
   }
 
@@ -107,6 +118,7 @@ class CropperTool {
     if (y + height > imgRect.height) y = imgRect.height - height;
 
     this.cropRect = { x: Math.max(0, x), y: Math.max(0, y), width, height };
+    this.lastImgSize = { width: imgRect.width, height: imgRect.height };
     this.renderCropBox();
   }
 
@@ -176,34 +188,55 @@ class CropperTool {
         y = Math.max(0, Math.min(imgRect.height - height, y + dy));
       } else {
         // Resize via handles
+        const right = this.startRect.x + this.startRect.width;
+        const bottom = this.startRect.y + this.startRect.height;
+        const minSize = 20;
+
         if (this.dragTarget.includes('e')) {
-          width = Math.min(imgRect.width - x, Math.max(20, width + dx));
-        }
-        if (this.dragTarget.includes('s')) {
-          height = Math.min(imgRect.height - y, Math.max(20, height + dy));
+          width = Math.min(imgRect.width - x, Math.max(minSize, width + dx));
         }
         if (this.dragTarget.includes('w')) {
-          const newW = Math.max(20, width - dx);
-          if (x + width - newW >= 0) {
-            x = x + width - newW;
-            width = newW;
-          }
+          const newW = Math.min(right, Math.max(minSize, width - dx));
+          x = right - newW;
+          width = newW;
+        }
+        if (this.dragTarget.includes('s')) {
+          height = Math.min(imgRect.height - y, Math.max(minSize, height + dy));
         }
         if (this.dragTarget.includes('n')) {
-          const newH = Math.max(20, height - dy);
-          if (y + height - newH >= 0) {
-            y = y + height - newH;
-            height = newH;
-          }
+          const newH = Math.min(bottom, Math.max(minSize, height - dy));
+          y = bottom - newH;
+          height = newH;
         }
 
         if (this.aspectRatio !== 'free') {
           if (this.dragTarget.includes('e') || this.dragTarget.includes('w')) {
             height = width / this.aspectRatio;
+            const maxH = this.dragTarget.includes('n') ? bottom : (imgRect.height - y);
+            if (height > maxH) {
+              height = maxH;
+              width = height * this.aspectRatio;
+              if (this.dragTarget.includes('w')) x = right - width;
+            }
+            if (this.dragTarget.includes('n')) {
+              y = bottom - height;
+            }
           } else {
             width = height * this.aspectRatio;
+            const maxW = this.dragTarget.includes('w') ? right : (imgRect.width - x);
+            if (width > maxW) {
+              width = maxW;
+              height = width / this.aspectRatio;
+              if (this.dragTarget.includes('n')) y = bottom - height;
+            }
+            if (this.dragTarget.includes('w')) {
+              x = right - width;
+            }
           }
         }
+
+        x = Math.max(0, Math.min(imgRect.width - width, x));
+        y = Math.max(0, Math.min(imgRect.height - height, y));
       }
 
       this.cropRect = { x, y, width, height };
@@ -221,7 +254,38 @@ class CropperTool {
     this.cropBoxEl.addEventListener('pointercancel', stopDrag);
 
     window.addEventListener('resize', () => {
-      if (this.image) this.resetCrop();
+      if (!this.image) return;
+      const imgRect = this.imgEl.getBoundingClientRect();
+      if (imgRect.width <= 0 || imgRect.height <= 0) return;
+
+      if (this.lastImgSize && this.lastImgSize.width > 0 && this.lastImgSize.height > 0) {
+        const sx = imgRect.width / this.lastImgSize.width;
+        const sy = imgRect.height / this.lastImgSize.height;
+        let x = this.cropRect.x * sx;
+        let y = this.cropRect.y * sy;
+        let width = Math.min(imgRect.width, Math.max(20, this.cropRect.width * sx));
+        let height = Math.min(imgRect.height, Math.max(20, this.cropRect.height * sy));
+
+        if (this.aspectRatio !== 'free') {
+          height = width / this.aspectRatio;
+          if (height > imgRect.height) {
+            height = imgRect.height;
+            width = height * this.aspectRatio;
+          }
+          if (width > imgRect.width) {
+            width = imgRect.width;
+            height = width / this.aspectRatio;
+          }
+        }
+
+        x = Math.max(0, Math.min(imgRect.width - width, x));
+        y = Math.max(0, Math.min(imgRect.height - height, y));
+        this.cropRect = { x, y, width, height };
+        this.lastImgSize = { width: imgRect.width, height: imgRect.height };
+        this.renderCropBox();
+      } else {
+        this.resetCrop();
+      }
     });
   }
 

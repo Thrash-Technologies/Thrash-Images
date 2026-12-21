@@ -18,6 +18,15 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  // Helper to revoke object URLs in result arrays
+  function revokeResultUrls(results) {
+    if (!Array.isArray(results)) return;
+    results.forEach((r) => {
+      if (r && r.url) Core.revokeObjectUrl(r.url);
+    });
+    results.length = 0;
+  }
+
   // Helper to show status messages
   function setStatus(elementId, msg, type = 'info') {
     const el = document.getElementById(elementId);
@@ -34,7 +43,17 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // Image Preview Modal Overlay
-  function openImagePreview(url, title) {
+  let previewOwnUrl = null;
+  function closeImagePreview(overlay) {
+    overlay.style.display = 'none';
+    const img = overlay.querySelector('#preview-img');
+    if (img) img.removeAttribute('src');
+    if (previewOwnUrl) {
+      Core.revokeObjectUrl(previewOwnUrl);
+      previewOwnUrl = null;
+    }
+  }
+  function openImagePreview(url, title, { ownUrl = false } = {}) {
     let overlay = document.getElementById('img-preview-overlay');
     if (!overlay) {
       overlay = document.createElement('div');
@@ -58,13 +77,18 @@ document.addEventListener('DOMContentLoaded', () => {
       document.body.appendChild(overlay);
 
       overlay.querySelector('#preview-close').addEventListener('click', () => {
-        overlay.style.display = 'none';
+        closeImagePreview(overlay);
       });
       overlay.addEventListener('click', (e) => {
-        if (e.target === overlay) overlay.style.display = 'none';
+        if (e.target === overlay) closeImagePreview(overlay);
       });
     }
 
+    if (previewOwnUrl && previewOwnUrl !== url) {
+      Core.revokeObjectUrl(previewOwnUrl);
+      previewOwnUrl = null;
+    }
+    if (ownUrl) previewOwnUrl = url;
     overlay.querySelector('#preview-title').textContent = title;
     overlay.querySelector('#preview-img').src = url;
     overlay.style.display = 'flex';
@@ -152,6 +176,8 @@ document.addEventListener('DOMContentLoaded', () => {
     convBgGroup.style.display = val === 'image/jpeg' ? 'flex' : 'none';
   });
 
+  let convResultList = [];
+
   const convFileHandler = new FileHandler(
     document.getElementById('converter-dropzone'),
     document.getElementById('converter-file-input'),
@@ -161,6 +187,7 @@ document.addEventListener('DOMContentLoaded', () => {
         convBtn.disabled = files.length === 0;
         convClearBtn.style.display = files.length > 0 ? 'inline-flex' : 'none';
         setStatus('converter-status', '');
+        revokeResultUrls(convResultList);
         convResults.innerHTML = '';
       }
     }
@@ -171,6 +198,7 @@ document.addEventListener('DOMContentLoaded', () => {
   convBtn.addEventListener('click', async () => {
     if (convFileHandler.files.length === 0) return;
     setStatus('converter-status', 'Converting images...', 'info');
+    revokeResultUrls(convResultList);
     convResults.innerHTML = '';
 
     const format = convFormatSelect.value;
@@ -183,6 +211,7 @@ document.addEventListener('DOMContentLoaded', () => {
       for (const file of convFileHandler.files) {
         const res = await ImageProcessor.convert(file, { format, quality, bgColor });
         processedResults.push(res);
+        convResultList.push(res);
         convResults.appendChild(createResultCard(res));
       }
 
@@ -196,8 +225,12 @@ document.addEventListener('DOMContentLoaded', () => {
         const zipBtn = document.createElement('button');
         zipBtn.className = 'btn primary';
         zipBtn.textContent = 'Download All as ZIP';
-        zipBtn.addEventListener('click', () => {
-          ZipHandler.createAndDownloadZip(processedResults, 'converted_images.zip');
+        zipBtn.addEventListener('click', async () => {
+          try {
+            await ZipHandler.createAndDownloadZip(processedResults, 'converted_images.zip');
+          } catch (err) {
+            setStatus('converter-status', `Error creating ZIP: ${err.message}`, 'error');
+          }
         });
 
         zipBtnWrapper.appendChild(zipBtn);
@@ -236,6 +269,8 @@ document.addEventListener('DOMContentLoaded', () => {
     resizerHeightGroup.style.display = isPerc ? 'none' : 'flex';
   });
 
+  let resizerResultList = [];
+
   const resizerFileHandler = new FileHandler(
     document.getElementById('resizer-dropzone'),
     document.getElementById('resizer-file-input'),
@@ -245,6 +280,7 @@ document.addEventListener('DOMContentLoaded', () => {
         resizerBtn.disabled = files.length === 0;
         resizerClearBtn.style.display = files.length > 0 ? 'inline-flex' : 'none';
         setStatus('resizer-status', '');
+        revokeResultUrls(resizerResultList);
         resizerResults.innerHTML = '';
       }
     }
@@ -268,6 +304,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     setStatus('resizer-status', 'Resizing images...', 'info');
+    revokeResultUrls(resizerResultList);
     resizerResults.innerHTML = '';
     const processedResults = [];
 
@@ -277,6 +314,7 @@ document.addEventListener('DOMContentLoaded', () => {
           mode, targetWidth, targetHeight, scale, maintainAspect, format
         });
         processedResults.push(res);
+        resizerResultList.push(res);
         resizerResults.appendChild(createResultCard(res));
       }
 
@@ -290,8 +328,12 @@ document.addEventListener('DOMContentLoaded', () => {
         const zipBtn = document.createElement('button');
         zipBtn.className = 'btn primary';
         zipBtn.textContent = 'Download All as ZIP';
-        zipBtn.addEventListener('click', () => {
-          ZipHandler.createAndDownloadZip(processedResults, 'resized_images.zip');
+        zipBtn.addEventListener('click', async () => {
+          try {
+            await ZipHandler.createAndDownloadZip(processedResults, 'resized_images.zip');
+          } catch (err) {
+            setStatus('resizer-status', `Error creating ZIP: ${err.message}`, 'error');
+          }
         });
 
         zipBtnWrapper.appendChild(zipBtn);
@@ -375,6 +417,7 @@ document.addEventListener('DOMContentLoaded', () => {
   cropperResetBtn.addEventListener('click', () => cropper.resetCrop());
 
   cropperChangeBtn.addEventListener('click', () => {
+    cropper.release();
     cropperWorkspace.style.display = 'none';
     cropperDropzone.style.display = 'flex';
     setStatus('cropper-status', '');
@@ -387,7 +430,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (result) {
         Core.downloadBlob(result.blob, result.name);
         setStatus('cropper-status', 'Cropped image downloaded successfully.', 'success');
-        openImagePreview(result.url, result.name);
+        openImagePreview(result.url, result.name, { ownUrl: true });
       }
     } catch (err) {
       setStatus('cropper-status', `Error exporting crop: ${err.message}`, 'error');
@@ -413,6 +456,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const rotatorBtn = document.getElementById('rotator-btn');
 
   let currentRotatorFile = null;
+  let currentRotatorUrl = null;
   let rotatorState = { angle: 0, flipH: false, flipV: false };
 
   const updateRotatorTransform = () => {
@@ -431,9 +475,14 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
     try {
+      if (currentRotatorUrl) {
+        Core.revokeObjectUrl(currentRotatorUrl);
+        currentRotatorUrl = null;
+      }
       currentRotatorFile = file;
       rotatorState = { angle: 0, flipH: false, flipV: false };
       const { url } = await Core.loadImage(file);
+      currentRotatorUrl = url;
       rotatorSourceImg.src = url;
       updateRotatorTransform();
 
@@ -504,6 +553,11 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   rotatorChangeBtn.addEventListener('click', () => {
+    if (currentRotatorUrl) {
+      Core.revokeObjectUrl(currentRotatorUrl);
+      currentRotatorUrl = null;
+    }
+    rotatorSourceImg.removeAttribute('src');
     rotatorWorkspace.style.display = 'none';
     rotatorDropzone.style.display = 'flex';
     setStatus('rotator-status', '');
@@ -521,7 +575,7 @@ document.addEventListener('DOMContentLoaded', () => {
       });
       Core.downloadBlob(res.blob, res.name);
       setStatus('rotator-status', 'Rotated image downloaded successfully.', 'success');
-      openImagePreview(res.url, res.name);
+      openImagePreview(res.url, res.name, { ownUrl: true });
     } catch (err) {
       setStatus('rotator-status', `Error during rotation: ${err.message}`, 'error');
     }
@@ -600,9 +654,14 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   faviconChangeBtn.addEventListener('click', () => {
+    if (currentFaviconSourceUrl) {
+      Core.revokeObjectUrl(currentFaviconSourceUrl);
+      currentFaviconSourceUrl = null;
+    }
+    revokeResultUrls(currentFaviconGeneratedAssets);
     currentFaviconFile = null;
-    currentFaviconSourceUrl = null;
-    currentFaviconGeneratedAssets = [];
+    faviconResults.innerHTML = '';
+    faviconOutput.style.display = 'none';
     faviconWorkspace.style.display = 'none';
     faviconDropzone.style.display = 'flex';
     setStatus('favicon-status', '');
@@ -620,6 +679,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!currentFaviconFile) return;
 
     setStatus('favicon-status', 'Generating favicon assets...', 'info');
+    revokeResultUrls(currentFaviconGeneratedAssets);
     faviconResults.innerHTML = '';
     faviconOutput.style.display = 'none';
 
@@ -642,9 +702,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  faviconDownloadZip.addEventListener('click', () => {
+  faviconDownloadZip.addEventListener('click', async () => {
     if (currentFaviconGeneratedAssets.length > 0) {
-      ZipHandler.createAndDownloadZip(currentFaviconGeneratedAssets, 'favicons.zip');
+      try {
+        await ZipHandler.createAndDownloadZip(currentFaviconGeneratedAssets, 'favicons.zip');
+      } catch (err) {
+        setStatus('favicon-status', `Error creating ZIP: ${err.message}`, 'error');
+      }
     }
   });
 });
