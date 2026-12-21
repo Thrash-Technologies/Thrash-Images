@@ -149,9 +149,10 @@ const ImageProcessor = {
     const origH = img.naturalHeight;
 
     const rad = (angle * Math.PI) / 180;
-    const isSwapped = angle === 90 || angle === 270;
-    const canvasW = isSwapped ? origH : origW;
-    const canvasH = isSwapped ? origW : origH;
+    const cos = Math.cos(rad);
+    const sin = Math.sin(rad);
+    const canvasW = Math.max(1, Math.round(Math.abs(origW * cos) + Math.abs(origH * sin)));
+    const canvasH = Math.max(1, Math.round(Math.abs(origW * sin) + Math.abs(origH * cos)));
 
     const canvas = document.createElement('canvas');
     canvas.width = canvasW;

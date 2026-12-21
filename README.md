@@ -22,7 +22,7 @@
 
 * **Format conversion:** Convert PNG, JPEG, WebP, and BMP images to popular formats with quality and background color settings.
 * **Batch resizer:** Resize single or multiple images using custom exact dimensions or scaling percentages while preserving aspect ratios.
-* **Interactive cropper:** Crop images precisely with freeform or standard aspect ratio presets (1:1, 4:3, 3:2, 16:9, 9:16).
+* **Interactive cropper:** Crop images precisely with freeform or standard aspect ratio presets (1:1, 4:3, 3:2, 16:9, 9:16). The selection keeps its relative position when the window resizes and stays inside the image.
 * **Rotator & Flipper:** Rotate images by 90°, 180°, 270°, or perform horizontal and vertical flips instantly.
 * **Favicon generator:** Generate a complete website icon asset package, multi-frame `.ico`, manifest, and HTML headers.
 
