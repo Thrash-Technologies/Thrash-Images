@@ -430,10 +430,13 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       currentCropperFile = file;
       setStatus('cropper-status', '');
-      await cropper.loadImage(file);
+      // Show the workspace first so the image has a real layout size to measure.
       cropperDropzone.style.display = 'none';
       cropperWorkspace.style.display = 'flex';
+      await cropper.loadImage(file);
     } catch (err) {
+      cropperWorkspace.style.display = 'none';
+      cropperDropzone.style.display = 'flex';
       setStatus('cropper-status', `Error loading image: ${err.message}`, 'error');
     }
   };
