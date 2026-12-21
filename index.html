@@ -50,6 +50,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
       gap: 1rem;
     }
 
@@ -71,6 +72,36 @@
     .subtitle {
       font-size: 12.5px;
       color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    .site-back {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.35rem 0.8rem;
+      white-space: nowrap;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .site-back:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .site-back:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
     }
 
     .privacy-badge {
@@ -547,7 +578,10 @@
       <h1 class="wordmark">Thrash Image Tools</h1>
       <div class="subtitle">Thrash Tech • Local-First Utilities</div>
     </div>
-    <div class="privacy-badge">100% Local • No Uploads</div>
+    <div class="header-actions">
+      <a class="site-back" href="https://thrash-technologies.github.io/Official-Website/" target="_blank" rel="noopener noreferrer" title="Back to the Thrash Technologies official website" data-site-link>← Official Website</a>
+      <div class="privacy-badge">100% Local • No Uploads</div>
+    </div>
   </header>
 
   <main>
@@ -844,7 +878,7 @@
 
   <footer>
     <p>Thrash Image Tools • Open Source (GPL-3.0) • Local Browser Execution</p>
-    <p style="margin-top: 0.25rem;"><a href="https://github.com/thrash-tech/thrash-image-tools" target="_blank">GitHub Repository</a></p>
+    <p style="margin-top: 0.25rem;"><a href="https://github.com/thrash-tech/thrash-image-tools" target="_blank">GitHub Repository</a> · <a href="https://thrash-technologies.github.io/Official-Website/" target="_blank" rel="noopener noreferrer" data-site-link>Official Website</a></p>
   </footer>
 
   <!-- Local Vendor Scripts -->
