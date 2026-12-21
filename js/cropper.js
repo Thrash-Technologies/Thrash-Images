@@ -82,8 +82,10 @@ class CropperTool {
     const safeW = Math.max(1, imgRect.width);
     const safeH = Math.max(1, imgRect.height);
 
-    let width = safeW * 0.8;
-    let height = safeH * 0.8;
+    // Start from the full image. With a fixed aspect ratio, pick the largest
+    // rectangle of that ratio that fits, centred inside the image.
+    let width = safeW;
+    let height = safeH;
 
     if (this.aspectRatio !== 'free') {
       if (width / height > this.aspectRatio) {

@@ -377,10 +377,10 @@
       border-radius: 50%;
     }
 
-    .crop-handle.nw { top: -5px; left: -5px; cursor: nwse-resize; }
-    .crop-handle.ne { top: -5px; right: -5px; cursor: nesw-resize; }
-    .crop-handle.sw { bottom: -5px; left: -5px; cursor: nesw-resize; }
-    .crop-handle.se { bottom: -5px; right: -5px; cursor: nwse-resize; }
+    .crop-handle.nw { top: 0; left: 0; cursor: nwse-resize; }
+    .crop-handle.ne { top: 0; right: 0; cursor: nesw-resize; }
+    .crop-handle.sw { bottom: 0; left: 0; cursor: nesw-resize; }
+    .crop-handle.se { bottom: 0; right: 0; cursor: nwse-resize; }
 
     /* File list for batch items */
     .file-list {
@@ -670,7 +670,7 @@
     <section id="cropper" class="tool-panel">
       <div class="panel-header">
         <h2 class="panel-title">Image Cropper</h2>
-        <p class="panel-desc">Crop images interactively by dragging and resizing the crop box.</p>
+        <p class="panel-desc">Crop images interactively by dragging and resizing the crop box. The crop starts with the full image selected.</p>
       </div>
 
       <div class="dropzone" id="cropper-dropzone" style="display:flex;">
