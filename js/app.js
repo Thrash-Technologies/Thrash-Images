@@ -6,6 +6,43 @@ document.addEventListener('DOMContentLoaded', () => {
   const tabs = document.querySelectorAll('.tool-tab');
   const panels = document.querySelectorAll('.tool-panel');
 
+  // Remember the last options and active tab between visits (storage failures are ignored).
+  const STORE_KEY = 'thrash-images:ui';
+  function readSaved() {
+    try { return JSON.parse(localStorage.getItem(STORE_KEY) || '{}') || {}; } catch { return {}; }
+  }
+  function writeSaved(patch) {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify({ ...readSaved(), ...patch })); } catch { /* storage blocked */ }
+  }
+  function saveOptions() {
+    const options = {};
+    optionControls.forEach(el => {
+      options[el.id] = el.type === 'checkbox' ? el.checked : el.value;
+    });
+    writeSaved({ options });
+  }
+  const optionControls = document.querySelectorAll('.tool-panel select[id], .tool-panel input[type="range"][id], .tool-panel input[type="number"][id], .tool-panel input[type="checkbox"][id]');
+  const savedUi = readSaved();
+  optionControls.forEach(el => {
+    const savedValue = savedUi.options ? savedUi.options[el.id] : undefined;
+    if (savedValue !== undefined) {
+      if (el.type === 'checkbox') {
+        el.checked = !!savedValue;
+      } else if (el.tagName === 'SELECT') {
+        if ([...el.options].some(o => o.value === String(savedValue))) el.value = savedValue;
+      } else {
+        el.value = savedValue;
+      }
+    }
+    el.addEventListener('change', saveOptions);
+    el.addEventListener('input', saveOptions);
+  });
+  // Refresh dependent controls after restoring saved values.
+  optionControls.forEach(el => {
+    if (el.tagName === 'SELECT') el.dispatchEvent(new Event('change'));
+    else if (el.type === 'range') el.dispatchEvent(new Event('input'));
+  });
+
   tabs.forEach(tab => {
     tab.addEventListener('click', () => {
       const targetId = tab.getAttribute('data-target');
@@ -15,7 +52,26 @@ document.addEventListener('DOMContentLoaded', () => {
       tab.classList.add('active');
       const targetPanel = document.getElementById(targetId);
       if (targetPanel) targetPanel.classList.add('active');
+      writeSaved({ tab: targetId });
     });
+  });
+  // Restore the active tab.
+  if (savedUi.tab) {
+    const savedTab = document.querySelector(`.tool-tab[data-target="${savedUi.tab}"]`);
+    if (savedTab) savedTab.click();
+  }
+
+  // Ctrl/Cmd+Enter runs the primary action of the active tool.
+  document.addEventListener('keydown', (e) => {
+    if (!(e.ctrlKey || e.metaKey) || e.key !== 'Enter') return;
+    const target = e.target;
+    if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) {
+      if (!(target.tagName === 'INPUT' && target.type === 'file')) return;
+    }
+    const btn = document.querySelector('.tool-panel.active .btn.primary');
+    if (!btn || btn.disabled) return;
+    e.preventDefault();
+    btn.click();
   });
 
   // Helper to revoke object URLs in result arrays
@@ -438,7 +494,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // ==========================================
-  // 4. IMAGE ROTATOR WIRING (Interactive Drag & Click Rotator)
+  // 4. IMAGE ROTATOR WIRING (batch rotate & flip)
   // ==========================================
   const rotatorDropzone = document.getElementById('rotator-dropzone');
   const rotatorFileInput = document.getElementById('rotator-file-input');
@@ -454,73 +510,72 @@ document.addEventListener('DOMContentLoaded', () => {
   const rotatorResetBtn = document.getElementById('rotator-reset-btn');
   const rotatorChangeBtn = document.getElementById('rotator-change-btn');
   const rotatorBtn = document.getElementById('rotator-btn');
+  const rotatorResults = document.getElementById('rotator-results');
 
-  let currentRotatorFile = null;
   let currentRotatorUrl = null;
+  let rotatorResultList = [];
   let rotatorState = { angle: 0, flipH: false, flipV: false };
 
   const updateRotatorTransform = () => {
     if (!rotatorSourceImg) return;
     const { angle, flipH, flipV } = rotatorState;
-    let scaleX = flipH ? -1 : 1;
-    let scaleY = flipV ? -1 : 1;
+    const scaleX = flipH ? -1 : 1;
+    const scaleY = flipV ? -1 : 1;
     rotatorSourceImg.style.transform = `rotate(${angle}deg) scale(${scaleX}, ${scaleY})`;
     rotatorAngleRange.value = angle;
     rotatorAngleVal.textContent = `${angle}°`;
   };
 
-  const loadRotatorFile = async (file) => {
-    if (!Core.isValidImageType(file)) {
-      setStatus('rotator-status', 'Unsupported file format.', 'error');
-      return;
+  const clearRotatorPreview = () => {
+    if (currentRotatorUrl) {
+      Core.revokeObjectUrl(currentRotatorUrl);
+      currentRotatorUrl = null;
     }
+    rotatorSourceImg.removeAttribute('src');
+  };
+
+  const loadRotatorPreview = async (file) => {
     try {
       if (currentRotatorUrl) {
         Core.revokeObjectUrl(currentRotatorUrl);
         currentRotatorUrl = null;
       }
-      currentRotatorFile = file;
-      rotatorState = { angle: 0, flipH: false, flipV: false };
       const { url } = await Core.loadImage(file);
+      if (!rotatorFileHandler.files.includes(file)) {
+        Core.revokeObjectUrl(url);
+        return;
+      }
       currentRotatorUrl = url;
       rotatorSourceImg.src = url;
       updateRotatorTransform();
-
       rotatorDropzone.style.display = 'none';
       rotatorWorkspace.style.display = 'flex';
-      setStatus('rotator-status', '');
     } catch (err) {
       setStatus('rotator-status', `Error loading image: ${err.message}`, 'error');
     }
   };
 
-  rotatorDropzone.addEventListener('click', () => rotatorFileInput.click());
-  rotatorFileInput.addEventListener('change', (e) => {
-    if (e.target.files.length > 0) {
-      loadRotatorFile(e.target.files[0]);
-      rotatorFileInput.value = '';
+  const rotatorFileHandler = new FileHandler(
+    rotatorDropzone,
+    rotatorFileInput,
+    document.getElementById('rotator-file-list'),
+    {
+      onFilesChanged: (files) => {
+        setStatus('rotator-status', '');
+        revokeResultUrls(rotatorResultList);
+        rotatorResults.innerHTML = '';
+        if (!files.length) {
+          clearRotatorPreview();
+          rotatorWorkspace.style.display = 'none';
+          rotatorDropzone.style.display = 'flex';
+          rotatorChangeBtn.textContent = 'Clear Images';
+          return;
+        }
+        rotatorChangeBtn.textContent = `Clear ${files.length} Image${files.length > 1 ? 's' : ''}`;
+        loadRotatorPreview(files[0]);
+      }
     }
-  });
-
-  ['dragenter', 'dragover'].forEach(name => {
-    rotatorDropzone.addEventListener(name, (e) => {
-      e.preventDefault(); e.stopPropagation();
-      rotatorDropzone.classList.add('dragover');
-    });
-  });
-
-  ['dragleave', 'drop'].forEach(name => {
-    rotatorDropzone.addEventListener(name, (e) => {
-      e.preventDefault(); e.stopPropagation();
-      rotatorDropzone.classList.remove('dragover');
-    });
-  });
-
-  rotatorDropzone.addEventListener('drop', (e) => {
-    if (e.dataTransfer && e.dataTransfer.files.length > 0) {
-      loadRotatorFile(e.dataTransfer.files[0]);
-    }
-  });
+  );
 
   rotatorAngleRange.addEventListener('input', () => {
     rotatorState.angle = parseInt(rotatorAngleRange.value, 10);
@@ -552,30 +607,57 @@ document.addEventListener('DOMContentLoaded', () => {
     updateRotatorTransform();
   });
 
-  rotatorChangeBtn.addEventListener('click', () => {
-    if (currentRotatorUrl) {
-      Core.revokeObjectUrl(currentRotatorUrl);
-      currentRotatorUrl = null;
-    }
-    rotatorSourceImg.removeAttribute('src');
-    rotatorWorkspace.style.display = 'none';
-    rotatorDropzone.style.display = 'flex';
-    setStatus('rotator-status', '');
-  });
+  rotatorChangeBtn.addEventListener('click', () => rotatorFileHandler.clear());
 
   rotatorBtn.addEventListener('click', async () => {
-    if (!currentRotatorFile) return;
+    const files = rotatorFileHandler.files;
+    if (!files.length) return;
+    const { angle, flipH, flipV } = rotatorState;
+    const format = rotatorFormatSelect.value;
+    setStatus('rotator-status', files.length > 1 ? `Processing ${files.length} images...` : 'Processing rotation...', 'info');
+    revokeResultUrls(rotatorResultList);
+    rotatorResults.innerHTML = '';
+    const processed = [];
+    const failed = [];
     try {
-      setStatus('rotator-status', 'Processing rotation...', 'info');
-      const res = await ImageProcessor.rotate(currentRotatorFile, {
-        angle: rotatorState.angle,
-        flipH: rotatorState.flipH,
-        flipV: rotatorState.flipV,
-        format: rotatorFormatSelect.value
-      });
-      Core.downloadBlob(res.blob, res.name);
-      setStatus('rotator-status', 'Rotated image downloaded successfully.', 'success');
-      openImagePreview(res.url, res.name, { ownUrl: true });
+      for (const file of files) {
+        try {
+          const res = await ImageProcessor.rotate(file, { angle, flipH, flipV, format });
+          res.fileSize = res.size;
+          processed.push(res);
+          rotatorResultList.push(res);
+          rotatorResults.appendChild(createResultCard(res));
+        } catch (err) {
+          failed.push(file.name);
+        }
+      }
+      if (!processed.length) throw new Error('No images could be processed.');
+      if (processed.length === 1) {
+        Core.downloadBlob(processed[0].blob, processed[0].name);
+        openImagePreview(processed[0].url, processed[0].name);
+        setStatus('rotator-status',
+          failed.length ? `Rotated 1 image; ${failed.length} failed.` : 'Rotated image downloaded successfully.',
+          failed.length ? 'error' : 'success');
+      } else {
+        const zipBtnWrapper = document.createElement('div');
+        zipBtnWrapper.style.gridColumn = '1 / -1';
+        zipBtnWrapper.style.marginTop = '0.5rem';
+        const zipBtn = document.createElement('button');
+        zipBtn.className = 'btn primary';
+        zipBtn.textContent = 'Download All as ZIP';
+        zipBtn.addEventListener('click', async () => {
+          try {
+            await ZipHandler.createAndDownloadZip(processed, 'rotated_images.zip');
+          } catch (err) {
+            setStatus('rotator-status', `Error creating ZIP: ${err.message}`, 'error');
+          }
+        });
+        zipBtnWrapper.appendChild(zipBtn);
+        rotatorResults.prepend(zipBtnWrapper);
+        setStatus('rotator-status',
+          `Rotated ${processed.length} image(s)${failed.length ? `; ${failed.length} failed` : ''}.`,
+          failed.length ? 'error' : 'success');
+      }
     } catch (err) {
       setStatus('rotator-status', `Error during rotation: ${err.message}`, 'error');
     }

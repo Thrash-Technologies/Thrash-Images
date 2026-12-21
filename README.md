@@ -23,7 +23,7 @@
 * **Format conversion:** Convert PNG, JPEG, WebP, and BMP images to popular formats with quality and background color settings.
 * **Batch resizer:** Resize single or multiple images using custom exact dimensions or scaling percentages while preserving aspect ratios.
 * **Interactive cropper:** Crop images precisely with freeform or standard aspect ratio presets (1:1, 4:3, 3:2, 16:9, 9:16). The selection keeps its relative position when the window resizes and stays inside the image.
-* **Rotator & Flipper:** Rotate images by 90°, 180°, 270°, or perform horizontal and vertical flips instantly.
+* **Rotator & Flipper:** Rotate and flip one or many images by 90°, 180°, 270° or free angle; each result can be downloaded individually or all together as a ZIP.
 * **Favicon generator:** Generate a complete website icon asset package, multi-frame `.ico`, manifest, and HTML headers.
 
 ## GitHub Pages ready
@@ -65,7 +65,7 @@ thrash-image-tools/
         └── jszip.min.js       # Bundled JSZip library
 ```
 
-> All image operations run entirely on client-side memory with zero server uploads.
+> Options and the active tool are remembered in local storage. Press `Ctrl+Enter` (`Cmd+Enter` on macOS) to run the active tool. All image operations run entirely on client-side memory with zero server uploads.
 
 ## License
 
