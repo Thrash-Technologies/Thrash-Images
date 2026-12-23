@@ -3,7 +3,7 @@
 # Thrash Image Tools
 **Local-first browser-based image utilities with zero file uploads.**
 
-[![GitHub Pages](https://img.shields.io/badge/GitHub_Pages-fed001?style=for-the-badge&logo=github&logoColor=1a1a00)](https://github.com/thrash-tech/thrash-image-tools)
+[![GitHub Pages](https://img.shields.io/badge/GitHub_Pages-fed001?style=for-the-badge&logo=github&logoColor=1a1a00)](https://github.com/Thrash-Technologies/Thrash-Images)
 [![License](https://img.shields.io/badge/License-GPL_3.0-2d2d2d?style=for-the-badge&logo=gnu&logoColor=fed001)](LICENSE)
 [![Vanilla JS](https://img.shields.io/badge/Vanilla_JS-fed001?style=for-the-badge&logo=javascript&logoColor=1a1a00)](index.html)
 
@@ -20,7 +20,7 @@
 
 ## Features
 
-* **Format conversion:** Convert PNG, JPEG, WebP, and BMP images to popular formats with quality and background color settings.
+* **Format conversion:** Convert PNG, JPEG, WebP, and BMP images to PNG, JPEG or WebP with quality and background color settings. A damaged file does not stop the rest of a batch.
 * **Batch resizer:** Resize single or multiple images using custom exact dimensions or scaling percentages while preserving aspect ratios.
 * **Interactive cropper:** Starts with the full image selected, then crop precisely with freeform or standard aspect ratio presets (1:1, 4:3, 3:2, 16:9, 9:16). The selection keeps its relative position when the window resizes and stays inside the image.
 * **Rotator & Flipper:** Rotate and flip one or many images by 90°, 180°, 270° or free angle; each result can be downloaded individually or all together as a ZIP.
@@ -34,10 +34,10 @@ No build step required. Every dependency is bundled locally (JSZip in `js/vendor
 
 ```bash
 # 1. Clone repository
-git clone https://github.com/thrash-tech/thrash-image-tools.git
+git clone https://github.com/Thrash-Technologies/Thrash-Images.git
 
 # 2. Navigate to directory
-cd thrash-image-tools
+cd Thrash-Images
 
 # 3. Serve locally
 python3 -m http.server 8080
@@ -46,13 +46,11 @@ python3 -m http.server 8080
 ## Project structure
 
 ```
-thrash-image-tools/
-├── index.html                 # Single-page application markup
+Thrash-Images/
+├── index.html                 # Single-page application markup and styles
 ├── README.md                  # Project documentation
 ├── LICENSE                    # GPL-3.0 license
 ├── manifest.json              # Web app manifest
-├── css/
-│   └── style.css              # Dark & gold styling rules
 └── js/
     ├── core.js                # Core utility functions
     ├── file-handler.js        # File drop & list management
@@ -69,7 +67,7 @@ thrash-image-tools/
 
 ## License
 
-GPL-3.0 © [Thrash Tech](https://github.com/thrash-tech)
+GPL-3.0 © [Thrash Tech](https://github.com/Thrash-Technologies)
 
 ## Privacy
 
@@ -77,4 +75,4 @@ GPL-3.0 © [Thrash Tech](https://github.com/thrash-tech)
 
 ## Connect
 
-[![GitHub](https://img.shields.io/badge/GitHub-Thrash_Tech-2d2d2d?style=for-the-badge&logo=github&logoColor=fed001)](https://github.com/thrash-tech)
+[![GitHub](https://img.shields.io/badge/GitHub-Thrash_Tech-2d2d2d?style=for-the-badge&logo=github&logoColor=fed001)](https://github.com/Thrash-Technologies)
