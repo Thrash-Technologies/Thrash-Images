@@ -623,7 +623,7 @@
         </div>
         <div class="control-group" id="converter-bg-group">
           <label for="converter-bgcolor">JPEG Background Color</label>
-          <input type="text" id="converter-bgcolor" value="#ffffff" placeholder="#ffffff">
+          <input type="color" id="converter-bgcolor" value="#ffffff" style="height:38px; padding:4px;">
         </div>
       </div>
 
@@ -860,8 +860,6 @@
 
         <button class="btn primary" id="favicon-generate-btn">Generate Favicon Package</button>
 
-        <div class="status-msg" id="favicon-status"></div>
-
         <div id="favicon-output" style="display:none; flex-direction: column; gap: 1rem;">
           <h3 style="font-size: 14px; font-weight: 700; color: var(--heading);">Generated Assets</h3>
           <div class="results-grid" id="favicon-results"></div>
@@ -874,12 +872,14 @@
           <button class="btn primary" id="favicon-download-zip">Download All as ZIP</button>
         </div>
       </div>
+
+      <div class="status-msg" id="favicon-status"></div>
     </section>
   </main>
 
   <footer>
     <p>Thrash Image Tools • Open Source (GPL-3.0) • Local Browser Execution</p>
-    <p style="margin-top: 0.25rem;"><a href="https://github.com/thrash-tech/thrash-image-tools" target="_blank">GitHub Repository</a> · <a href="https://thrash-technologies.github.io/Official-Website/" target="_blank" rel="noopener noreferrer" data-site-link>Official Website</a></p>
+    <p style="margin-top: 0.25rem;"><a href="https://github.com/Thrash-Technologies/Thrash-Images" target="_blank">GitHub Repository</a> · <a href="https://thrash-technologies.github.io/Official-Website/" target="_blank" rel="noopener noreferrer" data-site-link>Official Website</a></p>
   </footer>
 
   <!-- Local Vendor Scripts -->

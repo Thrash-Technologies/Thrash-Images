@@ -38,7 +38,11 @@ const FaviconGenerator = {
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = 'high';
 
-        ctx.drawImage(img, srcX, srcY, srcW, srcH, 0, 0, spec.size, spec.size);
+        // Fit the source inside the icon; a non-square source gets transparent edges, not distortion.
+        const fit = spec.size / Math.max(srcW, srcH);
+        const drawW = srcW * fit;
+        const drawH = srcH * fit;
+        ctx.drawImage(img, srcX, srcY, srcW, srcH, (spec.size - drawW) / 2, (spec.size - drawH) / 2, drawW, drawH);
 
         const blob = await new Promise((resolve) => {
           canvas.toBlob((b) => resolve(b), 'image/png');
@@ -98,7 +102,8 @@ const FaviconGenerator = {
       });
 
       // HTML Snippet
-      const htmlSnippet = `<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+      const htmlSnippet = `<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
 <link rel="manifest" href="/site.webmanifest">`;

@@ -21,7 +21,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     writeSaved({ options });
   }
-  const optionControls = document.querySelectorAll('.tool-panel select[id], .tool-panel input[type="range"][id], .tool-panel input[type="number"][id], .tool-panel input[type="checkbox"][id]');
+  // The rotation angle belongs to the current image, so it is not remembered.
+  const optionControls = document.querySelectorAll('.tool-panel select[id], .tool-panel input[type="range"][id]:not(#rotator-angle-range), .tool-panel input[type="number"][id], .tool-panel input[type="checkbox"][id]');
   const savedUi = readSaved();
   optionControls.forEach(el => {
     const savedValue = savedUi.options ? savedUi.options[el.id] : undefined;
@@ -36,11 +37,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     el.addEventListener('change', saveOptions);
     el.addEventListener('input', saveOptions);
-  });
-  // Refresh dependent controls after restoring saved values.
-  optionControls.forEach(el => {
-    if (el.tagName === 'SELECT') el.dispatchEvent(new Event('change'));
-    else if (el.type === 'range') el.dispatchEvent(new Event('input'));
   });
 
   tabs.forEach(tab => {
@@ -264,14 +260,22 @@ document.addEventListener('DOMContentLoaded', () => {
     const processedResults = [];
 
     try {
-      for (const file of convFileHandler.files) {
-        const res = await ImageProcessor.convert(file, { format, quality, bgColor });
-        processedResults.push(res);
-        convResultList.push(res);
-        convResults.appendChild(createResultCard(res));
+      const failed = [];
+      for (const file of [...convFileHandler.files]) {
+        try {
+          const res = await ImageProcessor.convert(file, { format, quality, bgColor });
+          processedResults.push(res);
+          convResultList.push(res);
+          convResults.appendChild(createResultCard(res));
+        } catch (err) {
+          failed.push(`${file.name}: ${err.message}`);
+        }
       }
+      if (!processedResults.length) throw new Error(failed[0]);
 
-      setStatus('converter-status', `Successfully converted ${processedResults.length} image(s).`, 'success');
+      setStatus('converter-status',
+        `Successfully converted ${processedResults.length} image(s).${failed.length ? ` ${failed.length} failed (${failed[0]}).` : ''}`,
+        failed.length ? 'error' : 'success');
 
       if (processedResults.length > 1) {
         const zipBtnWrapper = document.createElement('div');
@@ -365,16 +369,24 @@ document.addEventListener('DOMContentLoaded', () => {
     const processedResults = [];
 
     try {
-      for (const file of resizerFileHandler.files) {
-        const res = await ImageProcessor.resize(file, {
-          mode, targetWidth, targetHeight, scale, maintainAspect, format
-        });
-        processedResults.push(res);
-        resizerResultList.push(res);
-        resizerResults.appendChild(createResultCard(res));
+      const failed = [];
+      for (const file of [...resizerFileHandler.files]) {
+        try {
+          const res = await ImageProcessor.resize(file, {
+            mode, targetWidth, targetHeight, scale, maintainAspect, format
+          });
+          processedResults.push(res);
+          resizerResultList.push(res);
+          resizerResults.appendChild(createResultCard(res));
+        } catch (err) {
+          failed.push(`${file.name}: ${err.message}`);
+        }
       }
+      if (!processedResults.length) throw new Error(failed[0]);
 
-      setStatus('resizer-status', `Successfully resized ${processedResults.length} image(s).`, 'success');
+      setStatus('resizer-status',
+        `Successfully resized ${processedResults.length} image(s).${failed.length ? ` ${failed.length} failed (${failed[0]}).` : ''}`,
+        failed.length ? 'error' : 'success');
 
       if (processedResults.length > 1) {
         const zipBtnWrapper = document.createElement('div');
@@ -795,5 +807,12 @@ document.addEventListener('DOMContentLoaded', () => {
         setStatus('favicon-status', `Error creating ZIP: ${err.message}`, 'error');
       }
     }
+  });
+
+  // Refresh dependent controls (labels, visible fields) for the restored values.
+  // This runs last because the listeners above must exist first.
+  optionControls.forEach(el => {
+    if (el.tagName === 'SELECT') el.dispatchEvent(new Event('change'));
+    else if (el.type === 'range') el.dispatchEvent(new Event('input'));
   });
 });

@@ -312,21 +312,7 @@ class CropperTool {
       0, 0, canvas.width, canvas.height
     );
 
-    const blob = await new Promise((resolve, reject) => {
-      canvas.toBlob((b) => {
-        if (b) resolve(b);
-        else reject(new Error('Failed to create cropped image blob'));
-      }, outputFormat, quality);
-    });
-
-    const targetName = Core.renameWithExtension(this.file.name, outputFormat);
-    return {
-      blob,
-      name: `cropped_${targetName}`,
-      width: canvas.width,
-      height: canvas.height,
-      size: blob.size,
-      url: URL.createObjectURL(blob)
-    };
+    const result = await Core.encodeCanvas(canvas, outputFormat, quality, this.file.name);
+    return { ...result, name: `cropped_${result.name}` };
   }
 }

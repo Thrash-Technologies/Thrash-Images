@@ -42,6 +42,29 @@ const Core = {
   },
 
   /**
+   * Encode a canvas and describe the result. The name follows the format the
+   * browser actually produced: it falls back to PNG for types it cannot encode
+   * (BMP, for example), so the requested type is not always the real one.
+   */
+  async encodeCanvas(canvas, format, quality, sourceName) {
+    const mime = format === 'image/jpg' ? 'image/jpeg' : format;
+    const blob = await new Promise((resolve, reject) => {
+      canvas.toBlob((b) => {
+        if (b) resolve(b);
+        else reject(new Error(`Could not create a ${canvas.width} × ${canvas.height} px image. It may be too large for this browser.`));
+      }, mime, quality);
+    });
+    return {
+      blob,
+      name: this.renameWithExtension(sourceName, blob.type || 'image/png'),
+      width: canvas.width,
+      height: canvas.height,
+      size: blob.size,
+      url: URL.createObjectURL(blob)
+    };
+  },
+
+  /**
    * Load an image file into an HTMLImageElement.
    * The returned object URL stays valid until explicitly revoked via revokeObjectUrl(url).
    */

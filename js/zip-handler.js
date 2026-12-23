@@ -14,8 +14,16 @@ const ZipHandler = {
 
     const zip = new JSZip();
 
+    // photo.png and photo.jpg can both become photo.webp: number repeats so none is lost.
+    const used = new Set();
     items.forEach(item => {
-      zip.file(item.name, item.blob);
+      const dot = item.name.lastIndexOf('.');
+      const stem = dot > 0 ? item.name.slice(0, dot) : item.name;
+      const ext = dot > 0 ? item.name.slice(dot) : '';
+      let name = item.name;
+      for (let n = 2; used.has(name.toLowerCase()); n++) name = `${stem}-${n}${ext}`;
+      used.add(name.toLowerCase());
+      zip.file(name, item.blob);
     });
 
     const zipBlob = await zip.generateAsync({ type: 'blob' });
