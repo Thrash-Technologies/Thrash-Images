@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- GPL-3.0 License © Thrash Tech -->
+<!-- GPL-3.0 License © Thrash Technologies -->
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -40,82 +40,6 @@
       min-height: 100vh;
     }
 
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: rgba(27, 27, 27, .92);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid #2d2d2d;
-      padding: 0.85rem 1.5rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 1rem;
-    }
-
-    .logo-area {
-      display: flex;
-      flex-direction: column;
-      gap: 0.15rem;
-    }
-
-    .wordmark {
-      font-size: 18px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: .18em;
-      color: var(--accent);
-      margin: 0;
-    }
-
-    .subtitle {
-      font-size: 12.5px;
-      color: var(--muted);
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      flex-wrap: wrap;
-      gap: 0.6rem;
-    }
-
-    .site-back {
-      color: var(--muted);
-      font-size: 12px;
-      font-weight: 600;
-      text-decoration: none;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 0.35rem 0.8rem;
-      white-space: nowrap;
-      transition: color 0.15s ease, border-color 0.15s ease;
-    }
-
-    .site-back:hover {
-      color: var(--accent);
-      border-color: var(--accent);
-    }
-
-    .site-back:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
-    }
-
-    .privacy-badge {
-      background: var(--panel);
-      color: var(--ok);
-      padding: 0.35rem 0.85rem;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      border: 1px solid var(--border);
-      white-space: nowrap;
-    }
-
     main {
       flex: 1;
       max-width: 1080px;
@@ -125,38 +49,6 @@
       display: flex;
       flex-direction: column;
       gap: 1.5rem;
-    }
-
-    .tool-nav {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      border-bottom: 1px solid #262626;
-      padding-bottom: 0.75rem;
-    }
-
-    .tool-tab {
-      background: transparent;
-      border: 1px solid transparent;
-      border-radius: 10px;
-      color: var(--muted);
-      padding: 0.55rem 0.95rem;
-      font-family: var(--font);
-      font-weight: 600;
-      font-size: 13px;
-      cursor: pointer;
-      transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
-    }
-
-    .tool-tab:hover {
-      color: var(--text);
-      background: var(--panel);
-    }
-
-    .tool-tab.active {
-      color: var(--accent);
-      background: var(--accent-bg);
-      border-color: var(--accent);
     }
 
     .tool-panel {
@@ -187,46 +79,6 @@
     }
 
     /* Dropzone */
-    .dropzone {
-      border: 1px dashed var(--border);
-      background: var(--bg);
-      padding: 2.25rem 1.5rem;
-      border-radius: 8px;
-      text-align: center;
-      cursor: pointer;
-      transition: border-color 0.15s ease, background 0.15s ease;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.75rem;
-    }
-
-    .dropzone:hover, .dropzone.dragover {
-      border-color: var(--accent);
-      background: var(--panel);
-    }
-
-    .dropzone-icon {
-      padding: 8px 12px;
-      background: var(--accent-bg);
-      border: 1px solid var(--accent);
-      border-radius: 10px;
-      color: var(--accent);
-      font: 700 11px/1 var(--mono);
-      letter-spacing: 0.08em;
-    }
-
-    .dropzone-text {
-      font-size: 13.5px;
-      font-weight: 600;
-      color: var(--text);
-    }
-
-    .dropzone-subtext {
-      font-size: 12px;
-      color: var(--muted);
-    }
-
     input[type="file"] {
       display: none;
     }
@@ -572,28 +424,29 @@
       text-decoration: underline;
     }
   </style>
+<link rel="stylesheet" href="css/shell.css">
 </head>
 <body>
-  <header>
-    <div class="logo-area">
-      <h1 class="wordmark">Thrash Image Tools</h1>
-      <div class="subtitle">Thrash Tech • Local-First Utilities</div>
+  <header class="th-header">
+    <div class="th-brand">
+      <img src="favicon.svg" alt="" width="30" height="30">
+      <div>
+        <h1 class="th-wordmark">Thrash Image Tools</h1>
+        <p class="th-tagline">Local-first · No uploads · No accounts</p>
+      </div>
     </div>
-    <div class="header-actions">
-      <a class="site-back" href="https://thrash-technologies.github.io/Official-Website/" target="_blank" rel="noopener noreferrer" title="Back to the Thrash Technologies official website" data-site-link>← Official Website</a>
-      <div class="privacy-badge">100% Local • No Uploads</div>
-    </div>
+    <div class="th-actions"><a class="th-back" href="https://thrash-technologies.github.io/Official-Website/" target="_blank" rel="noopener noreferrer" title="Back to the Thrash Technologies official website" data-site-link>← Official Website</a></div>
   </header>
 
-  <main>
-    <nav class="tool-nav">
-      <button class="tool-tab active" data-target="converter">Format Converter</button>
-      <button class="tool-tab" data-target="resizer">Image Resizer</button>
-      <button class="tool-tab" data-target="cropper">Image Cropper</button>
-      <button class="tool-tab" data-target="rotator">Image Rotator</button>
-      <button class="tool-tab" data-target="favicon">Favicon Generator</button>
+  <nav class="th-nav" aria-label="Tools">
+      <button class="tool-tab th-tab active" data-target="converter">Format Converter</button>
+      <button class="tool-tab th-tab" data-target="resizer">Image Resizer</button>
+      <button class="tool-tab th-tab" data-target="cropper">Image Cropper</button>
+      <button class="tool-tab th-tab" data-target="rotator">Image Rotator</button>
+      <button class="tool-tab th-tab" data-target="favicon">Favicon Generator</button>
     </nav>
 
+  <main>
     <!-- 1. FORMAT CONVERTER -->
     <section id="converter" class="tool-panel active">
       <div class="panel-header">
@@ -601,10 +454,10 @@
         <p class="panel-desc">Convert PNG, JPEG, WebP, and BMP images to PNG, JPEG, or WebP locally in your browser.</p>
       </div>
 
-      <div class="dropzone" id="converter-dropzone">
-        <div class="dropzone-icon">IMAGE</div>
-        <div class="dropzone-text">Drag & drop images here, or click to browse</div>
-        <div class="dropzone-subtext">Supports PNG, JPG, JPEG, WebP, BMP</div>
+      <div class="dropzone th-drop" id="converter-dropzone">
+        <button type="button" class="btn">Choose images</button>
+        <span class="th-hint">or drop them here<span class="th-keys">, or paste with Ctrl+V</span></span>
+        <span class="th-hint">PNG, JPG, WebP or BMP</span>
         <input type="file" id="converter-file-input" multiple accept="image/png,image/jpeg,image/webp,image/bmp">
       </div>
 
@@ -646,9 +499,10 @@
         <p class="panel-desc">Resize single or multiple images by exact dimensions or scale percentage.</p>
       </div>
 
-      <div class="dropzone" id="resizer-dropzone">
-        <div class="dropzone-icon">SIZE</div>
-        <div class="dropzone-text">Drag & drop images here, or click to browse</div>
+      <div class="dropzone th-drop" id="resizer-dropzone">
+        <button type="button" class="btn">Choose images</button>
+        <span class="th-hint">or drop them here<span class="th-keys">, or paste with Ctrl+V</span></span>
+        <span class="th-hint">PNG, JPG, WebP or BMP</span>
         <input type="file" id="resizer-file-input" multiple accept="image/png,image/jpeg,image/webp,image/bmp">
       </div>
 
@@ -708,9 +562,10 @@
         <p class="panel-desc">Crop images interactively by dragging and resizing the crop box. The crop starts with the full image selected.</p>
       </div>
 
-      <div class="dropzone" id="cropper-dropzone" style="display:flex;">
-        <div class="dropzone-icon">CROP</div>
-        <div class="dropzone-text">Drop an image here to crop, or click to browse</div>
+      <div class="dropzone th-drop" id="cropper-dropzone" style="display:flex;">
+        <button type="button" class="btn">Choose an image</button>
+        <span class="th-hint">or drop it here<span class="th-keys">, or paste with Ctrl+V</span></span>
+        <span class="th-hint">PNG, JPG, WebP or BMP</span>
         <input type="file" id="cropper-file-input" accept="image/png,image/jpeg,image/webp,image/bmp">
       </div>
 
@@ -771,9 +626,10 @@
         <p class="panel-desc">Drag the rotation slider, click quick rotation buttons, or flip one or many images. Results can be downloaded together as a ZIP.</p>
       </div>
 
-      <div class="dropzone" id="rotator-dropzone" style="display:flex;">
-        <div class="dropzone-icon">ROTATE</div>
-        <div class="dropzone-text">Drop one or more images here to rotate/flip, or click to browse</div>
+      <div class="dropzone th-drop" id="rotator-dropzone" style="display:flex;">
+        <button type="button" class="btn">Choose images</button>
+        <span class="th-hint">or drop them here<span class="th-keys">, or paste with Ctrl+V</span></span>
+        <span class="th-hint">PNG, JPG, WebP or BMP</span>
         <input type="file" id="rotator-file-input" multiple accept="image/png,image/jpeg,image/webp,image/bmp">
       </div>
       <div class="file-list" id="rotator-file-list"></div>
@@ -831,9 +687,10 @@
         <p class="panel-desc">Generate complete website favicon asset packages (PNG icons, manifest, HTML snippet) from a source image.</p>
       </div>
 
-      <div class="dropzone" id="favicon-dropzone" style="display:flex;">
-        <div class="dropzone-icon">⭐</div>
-        <div class="dropzone-text">Drop your logo or icon here, or click to browse</div>
+      <div class="dropzone th-drop" id="favicon-dropzone" style="display:flex;">
+        <button type="button" class="btn">Choose an image</button>
+        <span class="th-hint">or drop it here<span class="th-keys">, or paste with Ctrl+V</span></span>
+        <span class="th-hint">PNG, JPG, WebP or BMP</span>
         <input type="file" id="favicon-file-input" accept="image/png,image/jpeg,image/webp,image/bmp">
       </div>
 
@@ -878,6 +735,7 @@
   </main>
 
   <footer>
+    <p class="th-shortcuts th-keys"><kbd>Ctrl</kbd>+<kbd>O</kbd> choose files · <kbd>Ctrl</kbd>+<kbd>V</kbd> paste · <kbd>Ctrl</kbd>+<kbd>Enter</kbd> run</p>
     <p>Thrash Image Tools • Open Source (GPL-3.0) • Local Browser Execution</p>
     <p style="margin-top: 0.25rem;"><a href="https://github.com/Thrash-Technologies/Thrash-Images" target="_blank">GitHub Repository</a> · <a href="https://thrash-technologies.github.io/Official-Website/" target="_blank" rel="noopener noreferrer" data-site-link>Official Website</a></p>
   </footer>
@@ -893,5 +751,6 @@
   <script src="js/favicon-generator.js"></script>
   <script src="js/zip-handler.js"></script>
   <script src="js/app.js"></script>
+<script src="js/shell.js"></script>
 </body>
 </html>

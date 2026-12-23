@@ -16,6 +16,8 @@ Open an [issue](https://github.com/Thrash-Technologies/Thrash-Images/issues) and
 | Path | Content |
 |---|---|
 | `index.html` | Page and styles |
+| `css/shell.css`, `js/shell.js` | Header, tabs, drop zone and shortcuts, the same in every Thrash tool: change them in all of them |
+| `sw.js` | Offline copy of the app; add new files to its list |
 | `js/app.js` | Wiring of all panels |
 | `js/core.js` | Shared helpers, image loading and encoding |
 | `js/image-processor.js` | Convert, resize, rotate and flip |

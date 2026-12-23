@@ -60,13 +60,10 @@ document.addEventListener('DOMContentLoaded', () => {
   // Ctrl/Cmd+Enter runs the primary action of the active tool.
   document.addEventListener('keydown', (e) => {
     if (!(e.ctrlKey || e.metaKey) || e.key !== 'Enter') return;
-    const target = e.target;
-    if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) {
-      if (!(target.tagName === 'INPUT' && target.type === 'file')) return;
-    }
     const btn = document.querySelector('.tool-panel.active .btn.primary');
     if (!btn || btn.disabled) return;
     e.preventDefault();
+    document.activeElement?.blur(); // applies a value that is still being typed
     btn.click();
   });
 
@@ -816,3 +813,9 @@ document.addEventListener('DOMContentLoaded', () => {
     else if (el.type === 'range') el.dispatchEvent(new Event('input'));
   });
 });
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch((err) => {
+    console.warn('Offline use is not available:', err);
+  });
+}
