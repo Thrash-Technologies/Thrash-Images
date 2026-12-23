@@ -13,6 +13,7 @@ const ImageProcessor = {
     } = options;
 
     const { img, url: sourceUrl } = await Core.loadImage(file);
+    Core.revokeObjectUrl(sourceUrl); // already decoded, the URL is no longer needed
     const canvas = document.createElement('canvas');
     canvas.width = img.naturalWidth;
     canvas.height = img.naturalHeight;
@@ -26,23 +27,7 @@ const ImageProcessor = {
 
     ctx.drawImage(img, 0, 0);
 
-    const blob = await new Promise((resolve, reject) => {
-      canvas.toBlob((b) => {
-        if (b) resolve(b);
-        else reject(new Error('Failed to create image blob'));
-      }, format, quality);
-    });
-    Core.revokeObjectUrl(sourceUrl);
-
-    const targetName = Core.renameWithExtension(file.name, format);
-    return {
-      blob,
-      name: targetName,
-      width: canvas.width,
-      height: canvas.height,
-      size: blob.size,
-      url: URL.createObjectURL(blob)
-    };
+    return Core.encodeCanvas(canvas, format, quality, file.name);
   },
 
   /**
@@ -60,6 +45,7 @@ const ImageProcessor = {
     } = options;
 
     const { img, url: sourceUrl } = await Core.loadImage(file);
+    Core.revokeObjectUrl(sourceUrl); // already decoded, the URL is no longer needed
     const origW = img.naturalWidth;
     const origH = img.naturalHeight;
 
@@ -96,6 +82,10 @@ const ImageProcessor = {
       }
     }
 
+    // Extreme aspect ratios can round down to an empty side.
+    finalW = Math.max(1, finalW);
+    finalH = Math.max(1, finalH);
+
     const canvas = document.createElement('canvas');
     canvas.width = finalW;
     canvas.height = finalH;
@@ -113,23 +103,7 @@ const ImageProcessor = {
 
     ctx.drawImage(img, 0, 0, finalW, finalH);
 
-    const blob = await new Promise((resolve, reject) => {
-      canvas.toBlob((b) => {
-        if (b) resolve(b);
-        else reject(new Error('Failed to resize image blob'));
-      }, outputFormat, quality);
-    });
-    Core.revokeObjectUrl(sourceUrl);
-
-    const targetName = Core.renameWithExtension(file.name, outputFormat);
-    return {
-      blob,
-      name: targetName,
-      width: finalW,
-      height: finalH,
-      size: blob.size,
-      url: URL.createObjectURL(blob)
-    };
+    return Core.encodeCanvas(canvas, outputFormat, quality, file.name);
   },
 
   /**
@@ -145,6 +119,7 @@ const ImageProcessor = {
     } = options;
 
     const { img, url: sourceUrl } = await Core.loadImage(file);
+    Core.revokeObjectUrl(sourceUrl); // already decoded, the URL is no longer needed
     const origW = img.naturalWidth;
     const origH = img.naturalHeight;
 
@@ -173,22 +148,6 @@ const ImageProcessor = {
     // Draw image offset by center
     ctx.drawImage(img, -origW / 2, -origH / 2);
 
-    const blob = await new Promise((resolve, reject) => {
-      canvas.toBlob((b) => {
-        if (b) resolve(b);
-        else reject(new Error('Failed to rotate image blob'));
-      }, outputFormat, quality);
-    });
-    Core.revokeObjectUrl(sourceUrl);
-
-    const targetName = Core.renameWithExtension(file.name, outputFormat);
-    return {
-      blob,
-      name: targetName,
-      width: canvasW,
-      height: canvasH,
-      size: blob.size,
-      url: URL.createObjectURL(blob)
-    };
+    return Core.encodeCanvas(canvas, outputFormat, quality, file.name);
   }
 };
